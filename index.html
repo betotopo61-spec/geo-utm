@@ -1364,6 +1364,14 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
       if (!capasDef.has(n)) { capasDef.set(n, c.color || ((i % 6) + 1)); capasDef.set(n + '_TXT', 7); }
     });
     g(0, 'SECTION'); g(2, 'TABLES');
+    // Vista inicial centrada en el dibujo (sin esto AutoCAD abre mirando al 0,0 y la pantalla sale vacía)
+    const vcx = (minX + maxX) / 2, vcy = (minY + maxY) / 2, valto = Math.max(maxY - minY, (maxX - minX) / 1.5, 1) * 1.15;
+    g(0, 'TABLE'); g(2, 'VPORT'); g(70, 1);
+    g(0, 'VPORT'); g(2, '*ACTIVE'); g(70, 0); gn(10, 0); gn(20, 0); gn(11, 1); gn(21, 1); gn(12, vcx); gn(22, vcy);
+    gn(13, 0); gn(23, 0); gn(14, 1); gn(24, 1); gn(15, 0); gn(25, 0); gn(16, 0); gn(26, 0); gn(36, 1); gn(17, 0); gn(27, 0); gn(37, 0);
+    gn(40, valto); gn(41, 1.5); gn(42, 50); gn(43, 0); gn(44, 0); gn(50, 0); gn(51, 0);
+    g(71, 0); g(72, 100); g(73, 1); g(74, 3); g(75, 0); g(76, 0); g(77, 0); g(78, 0);
+    g(0, 'ENDTAB');
     g(0, 'TABLE'); g(2, 'LTYPE'); g(70, 1); g(0, 'LTYPE'); g(2, 'CONTINUOUS'); g(70, 0); g(3, 'Solid line'); g(72, 65); g(73, 0); gn(40, 0); g(0, 'ENDTAB');
     g(0, 'TABLE'); g(2, 'LAYER'); g(70, capasDef.size + 1);
     g(0, 'LAYER'); g(2, '0'); g(70, 0); g(62, 7); g(6, 'CONTINUOUS');
