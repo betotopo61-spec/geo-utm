@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d47a1">
+<meta name="description" content="GEO-UTM PRO Campo: conversión de coordenadas, poligonales, nivelación, curvas, replanteo y reportes topográficos sin internet.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GEO-UTM">
+<title>GEO-UTM PRO Campo</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* GEO-UTM PRO Campo — estilo colector de campo (barra azul, mosaicos, barra inferior) */
+:root {
+  --azul: #1565c0; --azul-osc: #0d47a1; --azul-cla: #e3f0ff; --fondo: #eef2f7; --tarjeta: #fff;
+  --texto: #1a2433; --sec: #5f6b7a; --borde: #d6dde7; --rojo: #c62828; --verde: #2e7d32; --ambar: #f9a825;
+  --barra: 56px; --tab: 64px; --radio: 14px;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--fondo); color: var(--texto); font-size: 15px; }
+body { padding-bottom: calc(var(--tab) + env(safe-area-inset-bottom)); }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* ---------- barra superior ---------- */
+.barra { position: sticky; top: 0; z-index: 20; background: linear-gradient(90deg, var(--azul-osc), var(--azul)); color: #fff;
+  padding: env(safe-area-inset-top) 14px 0; box-shadow: 0 2px 8px rgba(13, 71, 161, .35); }
+.barra-int { height: var(--barra); display: flex; flex-direction: column; justify-content: center; max-width: 1280px; margin: 0 auto; }
+#tituloBarra { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
+#tituloBarra .marca small { font-weight: 400; opacity: .8; font-size: 13px; margin-left: 4px; letter-spacing: 1px; text-transform: uppercase; }
+#subBarra { font-size: 12px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icono-btn { background: none; border: 0; color: #fff; padding: 4px; margin-left: -6px; display: flex; cursor: pointer; }
+.icono-btn .ic { width: 26px; height: 26px; }
+
+main { max-width: 1280px; margin: 0 auto; padding: 12px; }
+.seccion-tit { font-size: 13px; font-weight: 700; color: var(--sec); text-transform: uppercase; letter-spacing: .6px; margin: 14px 4px 8px; display: flex; align-items: center; gap: 8px; }
+
+/* ---------- mosaicos ---------- */
+.mosaicos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (min-width: 700px) { .mosaicos { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1100px) { .mosaicos { grid-template-columns: repeat(5, 1fr); } }
+.mosaico { background: var(--tarjeta); border-radius: var(--radio); padding: 16px 8px 12px; text-align: center; text-decoration: none; color: var(--texto);
+  box-shadow: 0 1px 3px rgba(20, 40, 75, .08); display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .12s, box-shadow .12s; min-height: 132px; }
+.mosaico:active { transform: scale(.97); }
+.mosaico:hover { box-shadow: 0 4px 14px rgba(20, 40, 75, .14); }
+.mosaico b { font-size: 13.5px; line-height: 1.2; }
+.mosaico small { font-size: 11px; color: var(--sec); line-height: 1.25; }
+.circulo { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+.circulo .ic { width: 28px; height: 28px; }
+.circulo.chico { width: 34px; height: 34px; } .circulo.chico .ic { width: 19px; height: 19px; }
+.ic { width: 20px; height: 20px; vertical-align: middle; }
+.ic.grande { width: 56px; height: 56px; color: #9fb3cc; }
+
+/* ---------- barra inferior ---------- */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #fff; border-top: 1px solid var(--borde); display: flex;
+  padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 10px rgba(20, 40, 75, .06); }
+.tabbar button { flex: 1; background: none; border: 0; height: var(--tab); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; font-size: 11px; color: var(--sec); cursor: pointer; position: relative; }
+.tabbar button .ic { width: 24px; height: 24px; }
+.tabbar button.on { color: var(--azul); font-weight: 700; }
+.tabbar button.on::before { content: ""; position: absolute; top: 0; left: 25%; right: 25%; height: 3px; border-radius: 0 0 3px 3px; background: var(--azul); }
+.insignia { position: absolute; top: 7px; left: calc(50% + 6px); background: var(--rojo); color: #fff; font-size: 10px; border-radius: 9px; padding: 1px 5px; font-weight: 700; }
+
+/* ---------- tarjetas y formularios ---------- */
+.card { background: var(--tarjeta); border-radius: var(--radio); padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(20, 40, 75, .08); }
+.card-tit { font-weight: 700; color: var(--azul-osc); margin-bottom: 10px; font-size: 14.5px; }
+.fila { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.fila > * { flex: 1 1 150px; min-width: 0; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--sec); }
+.campo span i { font-style: normal; opacity: .75; }
+.campo input, .campo select, textarea, .buscador { border: 1.5px solid var(--borde); border-radius: 10px; padding: 10px 11px; background: #fbfcfe; font-size: 15.5px; color: var(--texto); width: 100%; min-height: 44px; }
+.campo input:focus, .campo select:focus, textarea:focus, .buscador:focus, .tabla-ed input:focus { outline: none; border-color: var(--azul); background: #fff; box-shadow: 0 0 0 3px rgba(21, 101, 192, .15); }
+.eco { font-style: normal; font-size: 12px; min-height: 15px; }
+.eco.bien { color: var(--verde); } .eco.mal { color: var(--rojo); }
+.casilla { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 8px 0; cursor: pointer; flex: 2 1 260px !important; }
+.casilla input { width: 22px; height: 22px; accent-color: var(--azul); }
+fieldset.pt { border: 1.5px solid var(--borde); border-radius: 12px; padding: 8px 12px 4px; margin: 0 0 10px; min-width: 0; }
+fieldset.pt legend { font-weight: 700; font-size: 13px; color: var(--azul); padding: 0 6px; }
+.grid2 { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+@media (min-width: 640px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+textarea { resize: vertical; font-family: Consolas, "Roboto Mono", monospace; font-size: 13.5px; }
+.nota { font-size: 12.5px; color: var(--sec); margin: 8px 2px 0; line-height: 1.45; }
+
+.btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; }
+.btn.pri { background: var(--azul); color: #fff; box-shadow: 0 2px 6px rgba(21, 101, 192, .35); }
+.btn.pri:active { background: var(--azul-osc); }
+.btn.sec { background: var(--azul-cla); color: var(--azul-osc); }
+.btn.peligro { background: #fdecec; color: var(--rojo); }
+.btn.grande { width: 100%; font-size: 16.5px; min-height: 52px; }
+.mini-btn { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mini { border: 0; background: #f1f4f8; border-radius: 8px; min-width: 34px; height: 34px; cursor: pointer; color: var(--sec); }
+.mini.borrar:hover { background: #fdecec; color: var(--rojo); }
+.chip { background: var(--azul-cla); color: var(--azul-osc); font-size: 11.5px; border-radius: 12px; padding: 2px 9px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+
+/* ---------- tabla editable ---------- */
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; }
+.scroll.alto { max-height: 52vh; overflow-y: auto; }
+.tabla-ed table { border-collapse: collapse; width: 100%; min-width: 420px; }
+.tabla-ed th { background: var(--azul); color: #fff; font-size: 12px; font-weight: 600; padding: 8px 6px; text-align: left; white-space: nowrap; }
+.tabla-ed th:first-child { border-radius: 10px 0 0 0; } .tabla-ed th:last-child { border-radius: 0 10px 0 0; width: 40px; }
+.tabla-ed td { padding: 3px; border-bottom: 1px solid #eef1f5; }
+.tabla-ed input { width: 100%; border: 1.5px solid transparent; border-radius: 8px; padding: 9px 8px; background: #f6f8fb; font-size: 15px; min-width: 70px; }
+.tabla-ed td.acc { width: 40px; text-align: center; }
+.tabla-acc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+/* ---------- módulo ---------- */
+.modulo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.modulo > *, .card, .kv > div { min-width: 0; }
+@media (min-width: 980px) { .modulo { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } .col-res { position: sticky; top: calc(var(--barra) + 12px); max-height: calc(100vh - var(--barra) - var(--tab) - 24px); overflow-y: auto; } }
+.barra-mod { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.barra-mod .btn { flex: 1 1 auto; min-height: 40px; font-size: 13px; padding: 8px 10px; }
+.ayuda { background: #fffbea; border: 1px solid #f3e2a5; line-height: 1.5; font-size: 14px; }
+.ayuda ol, .ayuda ul { padding-left: 20px; margin: 6px 0; } .ayuda li { margin: 3px 0; }
+.calc-fija { position: sticky; bottom: calc(var(--tab) + 8px + env(safe-area-inset-bottom)); z-index: 5; padding-top: 4px; }
+.pestanas { display: flex; background: #dde5f0; border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 12px; }
+.pest { flex: 1; border: 0; background: none; border-radius: 9px; padding: 9px 6px; font-weight: 600; font-size: 13px; color: var(--sec); cursor: pointer; }
+.pest.on { background: #fff; color: var(--azul-osc); box-shadow: 0 1px 4px rgba(20, 40, 75, .15); }
+.vacio { text-align: center; color: var(--sec); padding: 40px 20px; background: var(--tarjeta); border-radius: var(--radio); border: 2px dashed var(--borde); }
+.vacio-td { text-align: center; color: var(--sec); padding: 22px !important; }
+
+/* ---------- resultados ---------- */
+.resultado .card-tit { font-size: 16px; }
+.kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.kv > div { background: #f4f7fb; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; border-left: 3px solid var(--azul); }
+.kv span { font-size: 11.5px; color: var(--sec); } .kv b { font-size: 14.5px; font-variant-numeric: tabular-nums; word-break: break-word; }
+.kv > div.bien { border-left-color: var(--verde); background: #edf7ee; } .kv > div.bien b { color: var(--verde); }
+.kv > div.mal { border-left-color: var(--rojo); background: #fdecec; } .kv > div.mal b { color: var(--rojo); }
+.aviso { background: #fff4e5; border: 1px solid #ffd08a; color: #8a4b00; border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; font-size: 13.5px; }
+.aviso.ok { background: #edf7ee; border-color: #a5d6a7; color: var(--verde); }
+.dibujo { margin: 6px 0 12px; } .dibujo svg, svg.plano { width: 100%; height: auto; display: block; border-radius: 10px; }
+h4 { margin: 14px 0 6px; font-size: 13.5px; color: var(--azul-osc); }
+table.res { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.res th { background: var(--azul-osc); color: #fff; padding: 7px 8px; text-align: left; white-space: nowrap; font-weight: 600; }
+table.res td { padding: 6px 8px; border-bottom: 1px solid #e8edf3; white-space: nowrap; }
+table.res tbody tr:nth-child(even) td { background: #f7f9fc; }
+table.res.sel tbody tr { cursor: pointer; } table.res.sel tbody tr.on td { background: var(--azul-cla); }
+.lista-proy .proy { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid #eef1f5; flex-wrap: wrap; }
+.lista-proy .proy.on b { color: var(--azul); } .lista-proy small, .trab small { display: block; color: var(--sec); font-size: 12px; }
+.lista-proy .proy > div:last-child { display: flex; gap: 6px; }
+.lista-trab .trab { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid #eef1f5; cursor: pointer; }
+.trab input { width: 20px; height: 20px; accent-color: var(--azul); flex: none; } .trab-txt { flex: 1; min-width: 0; }
+.trab-txt b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* GPS */
+.gps-panel { margin-top: 12px; }
+.brujula { display: flex; align-items: center; gap: 16px; background: #f4f7fb; border-radius: 14px; padding: 12px; margin: 8px 0; }
+.brujula svg { width: 130px; height: 130px; flex: none; }
+.dist-grande { font-size: 34px; font-weight: 800; color: var(--azul-osc); }
+.instr { font-weight: 700; margin-top: 4px; }
+
+/* ---------- modal / selección ---------- */
+.modal-fondo { position: fixed; inset: 0; background: rgba(10, 20, 40, .5); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+@media (min-width: 700px) { .modal-fondo { align-items: center; } }
+.modal { background: #fff; width: 100%; max-width: 760px; max-height: 88vh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column; }
+@media (min-width: 700px) { .modal { border-radius: 18px; } }
+.modal-tit { font-weight: 700; padding: 14px 16px; border-bottom: 1px solid #eef1f5; color: var(--azul-osc); }
+.modal-cuerpo { padding: 12px 16px; overflow: auto; }
+.modal-pie { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid #eef1f5; }
+.lista-sel { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.item-sel { position: relative; border: 1.5px solid var(--borde); background: #fbfcfe; border-radius: 10px; padding: 9px 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; }
+.item-sel small { color: var(--sec); font-size: 11.5px; }
+.item-sel.on { border-color: var(--azul); background: var(--azul-cla); }
+.item-sel .ord { position: absolute; top: 6px; right: 8px; font-weight: 800; color: var(--azul); }
+.toast { position: fixed; left: 50%; bottom: calc(var(--tab) + 18px); transform: translate(-50%, 20px); background: #263238; color: #fff; padding: 11px 18px; border-radius: 12px;
+  z-index: 200; opacity: 0; transition: .25s; max-width: 92vw; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.toast.ver { opacity: 1; transform: translate(-50%, 0); } .toast.err { background: var(--rojo); }
+
+/* ---------- reporte ---------- */
+.vista-reporte { position: fixed; inset: 0; background: #cfd8e3; z-index: 90; overflow: auto; }
+body.con-reporte { overflow: hidden; }
+.rep-barra { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--azul-osc); color: #fff; z-index: 2; }
+.reporte { max-width: 900px; margin: 14px auto; background: #fff; padding: 28px 30px; box-shadow: 0 4px 20px rgba(0,0,0,.15); font-size: 13px; }
+.solo-reporte { padding: 0; background: #cfd8e3; } .solo-reporte .reporte { margin: 0 auto; }
+.portada { border-bottom: 3px solid var(--azul); padding-bottom: 18px; margin-bottom: 18px; }
+.portada .logo { font-size: 26px; font-weight: 900; color: var(--azul-osc); letter-spacing: 1px; } .portada .logo span { color: #fff; background: var(--azul); padding: 0 8px; border-radius: 6px; margin-left: 4px; }
+.portada h1 { font-size: 22px; margin: 16px 0 2px; } .portada h2 { font-size: 17px; color: var(--azul); margin: 0 0 14px; font-weight: 600; }
+.portada h3 { font-size: 14px; margin: 16px 0 4px; }
+table.datos { border-collapse: collapse; width: 100%; } table.datos th { text-align: left; color: var(--sec); font-weight: 600; padding: 4px 10px 4px 0; width: 34%; vertical-align: top; }
+table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
+.indice { margin: 4px 0; padding-left: 20px; } .indice small { color: var(--sec); }
+.trabajo { margin-bottom: 22px; } .trab-cab { display: flex; justify-content: space-between; background: var(--azul); color: #fff; padding: 7px 12px; border-radius: 8px; font-weight: 700; }
+.trab-cab small { font-weight: 400; opacity: .85; } .trabajo h3 { font-size: 15px; margin: 10px 0; }
+.reporte .kv { grid-template-columns: repeat(3, 1fr); } .reporte table.res { font-size: 11px; } .reporte table.res td { white-space: normal; }
+.firmas { display: flex; gap: 24px; margin-top: 50px; text-align: center; font-size: 12px; } .firmas > div { flex: 1; } .firmas span { display: block; border-top: 1px solid #333; margin-bottom: 6px; }
+.pie-rep { color: var(--sec); font-size: 10.5px; text-align: center; margin-top: 18px; }
+
+@media print {
+  @page { size: letter; margin: 14mm 12mm; }
+  body { background: #fff; padding: 0; }
+  body.con-reporte > *:not(.vista-reporte) { display: none !important; }
+  .vista-reporte { position: static; background: #fff; overflow: visible; }
+  .rep-barra { display: none; }
+  .reporte { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+  .trabajo { break-inside: auto; } .trab-cab, h3, h4 { break-after: avoid; } .dibujo, .kv > div, tr { break-inside: avoid; }
+  .portada { break-after: page; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+</style>
+</head>
+<body>
+<header class="barra"><div class="barra-int"><div id="tituloBarra"></div><div id="subBarra"></div></div></header>
+<main id="vista"></main>
+<nav class="tabbar">
+  <button data-tab="proyecto"><span>Proyecto</span></button>
+  <button data-tab="puntos"><span>Puntos</span></button>
+  <button data-tab="medicion"><span>Medición</span></button>
+  <button data-tab="calculos"><span>Cálculos</span></button>
+  <button data-tab="reporte"><span>Reporte</span><i class="insignia" hidden></i></button>
+</nav>
+<script>
+/* GEO-UTM PRO Campo — Geodesia, ángulos y formatos
+ * UTM WGS84 por serie de Krüger de 6º orden (Karney 2011): error < 1 mm.
+ */
+(function (root) {
+  'use strict';
+  const a = 6378137.0, f = 1 / 298.257223563, k0 = 0.9996;
+  const n = f / (2 - f), e2 = f * (2 - f), e = Math.sqrt(e2);
+  const n2 = n * n, n3 = n2 * n, n4 = n3 * n, n5 = n4 * n, n6 = n5 * n;
+  const A = a / (1 + n) * (1 + n2 / 4 + n4 / 64 + n6 / 256);
+  const alfa = [
+    n / 2 - 2 / 3 * n2 + 5 / 16 * n3 + 41 / 180 * n4 - 127 / 288 * n5 + 7891 / 37800 * n6,
+    13 / 48 * n2 - 3 / 5 * n3 + 557 / 1440 * n4 + 281 / 630 * n5 - 1983433 / 1935360 * n6,
+    61 / 240 * n3 - 103 / 140 * n4 + 15061 / 26880 * n5 + 167603 / 181440 * n6,
+    49561 / 161280 * n4 - 179 / 168 * n5 + 6601661 / 7257600 * n6,
+    34729 / 80640 * n5 - 3418889 / 1995840 * n6,
+    212378941 / 319334400 * n6];
+  const beta = [
+    n / 2 - 2 / 3 * n2 + 37 / 96 * n3 - 1 / 360 * n4 - 81 / 512 * n5 + 96199 / 604800 * n6,
+    1 / 48 * n2 + 1 / 15 * n3 - 437 / 1440 * n4 + 46 / 105 * n5 - 1118711 / 3870720 * n6,
+    17 / 480 * n3 - 37 / 840 * n4 - 209 / 4480 * n5 + 5569 / 90720 * n6,
+    4397 / 161280 * n4 - 11 / 504 * n5 - 830251 / 7257600 * n6,
+    4583 / 161280 * n5 - 108847 / 3991680 * n6,
+    20648693 / 638668800 * n6];
+
+  const RAD = Math.PI / 180, DEG = 180 / Math.PI;
+  const atanh = x => 0.5 * Math.log((1 + x) / (1 - x));
+  const norm360 = g => { g %= 360; return g < 0 ? g + 360 : g; };
+  const norm180 = g => { g = norm360(g); return g > 180 ? g - 360 : g; };
+
+  function zonaNatural(lat, lon) {
+    if (lon >= 180) lon -= 360;
+    let z = Math.floor((lon + 180) / 6) + 1;
+    z = Math.min(60, Math.max(1, z));
+    if (lat >= 56 && lat < 64 && lon >= 3 && lon < 12) z = 32;
+    if (lat >= 72 && lat <= 84) {
+      if (lon >= 0 && lon < 9) z = 31; else if (lon >= 9 && lon < 21) z = 33;
+      else if (lon >= 21 && lon < 33) z = 35; else if (lon >= 33 && lon < 42) z = 37;
+    }
+    return z;
+  }
+  const mc = z => z * 6 - 183;
+
+  /** Geodésicas -> UTM. Devuelve {E, N, k (factor de escala puntual), conv (convergencia °)} */
+  function geoAUtm(lat, lon, zona, sur) {
+    const phi = lat * RAD, lam = norm180(lon - mc(zona)) * RAD;
+    const s = Math.sin(phi);
+    const t = Math.sinh(atanh(s) - e * atanh(e * s));
+    const xiP = Math.atan2(t, Math.cos(lam));
+    const etaP = atanh(Math.sin(lam) / Math.sqrt(1 + t * t));
+    let xi = xiP, eta = etaP, p = 1, q = 0;
+    for (let j = 1; j <= 6; j++) {
+      const c2 = 2 * j * xiP, h2 = 2 * j * etaP;
+      xi += alfa[j - 1] * Math.sin(c2) * Math.cosh(h2);
+      eta += alfa[j - 1] * Math.cos(c2) * Math.sinh(h2);
+      p += 2 * j * alfa[j - 1] * Math.cos(c2) * Math.cosh(h2);
+      q += 2 * j * alfa[j - 1] * Math.sin(c2) * Math.sinh(h2);
+    }
+    const E = 500000 + k0 * A * eta;
+    const N = k0 * A * xi + (sur ? 10000000 : 0);
+    // Factor de escala y convergencia de meridianos (Karney 2011)
+    const tt = Math.sqrt(1 + t * t);
+    const k = k0 * Math.sqrt(1 - e2 * s * s) / Math.cos(phi) / Math.sqrt(t * t + Math.cos(lam) ** 2) * Math.sqrt(p * p + q * q) * A / a;
+    const conv = (Math.atan(t / tt * Math.tan(lam)) + Math.atan2(q, p)) * DEG;
+    return { E, N, k, conv };
+  }
+
+  /** UTM -> geodésicas. Devuelve {lat, lon} en grados decimales. */
+  function utmAGeo(E, N, zona, sur) {
+    const xi = (N - (sur ? 10000000 : 0)) / (k0 * A), eta = (E - 500000) / (k0 * A);
+    let xiP = xi, etaP = eta;
+    for (let j = 1; j <= 6; j++) {
+      xiP -= beta[j - 1] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta);
+      etaP -= beta[j - 1] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta);
+    }
+    const sh = Math.sinh(etaP), c = Math.cos(xiP);
+    const tauP = Math.sin(xiP) / Math.sqrt(sh * sh + c * c);
+    const lam = Math.atan2(sh, c);
+    let tau = tauP;
+    for (let i = 0; i < 15; i++) {
+      const sig = Math.sinh(e * atanh(e * tau / Math.sqrt(1 + tau * tau)));
+      const ti = tau * Math.sqrt(1 + sig * sig) - sig * Math.sqrt(1 + tau * tau);
+      const d = (tauP - ti) / Math.sqrt(1 + ti * ti) * (1 + (1 - e2) * tau * tau) / ((1 - e2) * Math.sqrt(1 + tau * tau));
+      tau += d;
+      if (Math.abs(d) < 1e-14) break;
+    }
+    return { lat: Math.atan(tau) * DEG, lon: norm180(lam * DEG + mc(zona)) };
+  }
+
+  /** Factor combinado UTM en un punto: escala (k) × elevación (R/(R+h)). */
+  function factorCombinado(E, N, zona, sur, altura) {
+    const g = utmAGeo(E, N, zona, sur);
+    const k = geoAUtm(g.lat, g.lon, zona, sur).k;
+    const phi = g.lat * RAD;
+    const W = Math.sqrt(1 - e2 * Math.sin(phi) ** 2);
+    const R = a * Math.sqrt(1 - e2) / (W * W); // radio medio de Gauss
+    const fe = R / (R + (altura || 0));
+    return { k, fe, fc: k * fe, lat: g.lat, lon: g.lon };
+  }
+
+  function parseZona(txt, surDef) {
+    const m = String(txt || '').trim().toUpperCase().match(/^(\d{1,2})\s*([A-Z])?$/);
+    if (!m) return null;
+    const z = +m[1];
+    if (z < 1 || z > 60) return null;
+    let sur = !!surDef;
+    if (m[2]) {
+      const c = m[2];
+      if (c === 'N') sur = false; else if (c === 'S') sur = true;
+      else if (c >= 'C' && c <= 'X' && c !== 'I' && c !== 'O') sur = c < 'N';
+      else return null;
+    }
+    return { zona: z, sur };
+  }
+  const textoZona = (z, sur) => z + (sur ? 'S' : 'N');
+  const epsg = (z, sur) => (sur ? 32700 : 32600) + z;
+
+  /** Número: punto o coma decimal, miles, y (si se pide) GMS. Devuelve NaN si no es válido. */
+  function num(txt) {
+    if (typeof txt === 'number') return txt;
+    let s = String(txt ?? '').trim().replace(/\s+/g, '');
+    if (!s) return NaN;
+    if (s.includes(',') && s.includes('.')) {
+      s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    } else s = s.replace(',', '.');
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return NaN;
+    return parseFloat(s);
+  }
+
+  /**
+   * Ángulo a grados decimales. Acepta:
+   *  89°07'26.82"  · 89 07 26.82 · 89-07-26.82 · 89:07:26.82 · 89d07m26.82s · con N/S/E/W/O
+   *  Número sin símbolos: según formato ('dms' = dd.mmss de calculadora, 'dec' = grados decimales)
+   */
+  function ang(txt, formato) {
+    if (typeof txt === 'number') return txt;
+    let s = String(txt ?? '').trim().toUpperCase();
+    if (!s) return NaN;
+    let signo = 1;
+    const mh = s.match(/^([NSEWO])\s*(.+)$/) || s.match(/^(.+?)\s*([NSEWO])$/);
+    if (mh) {
+      const letra = /^[NSEWO]$/.test(mh[1]) ? mh[1] : mh[2];
+      s = /^[NSEWO]$/.test(mh[1]) ? mh[2] : mh[1];
+      if ('SWO'.includes(letra)) signo = -1;
+    }
+    let neg = false;
+    if (s.startsWith('-')) { neg = true; s = s.slice(1).trim(); }
+    const tieneSimbolos = /[°º'′"″:DMS]/.test(s) || /\d\s+\d/.test(s) || /\d-\d/.test(s);
+    let v;
+    if (tieneSimbolos) {
+      const p = s.replace(/[°º'′"″:DMS\-]/g, ' ').replace(/,/g, '.').trim().split(/\s+/).filter(Boolean);
+      if (p.length < 1 || p.length > 3) return NaN;
+      const x = p.map(Number);
+      if (x.some(isNaN)) return NaN;
+      while (x.length < 3) x.push(0);
+      if (x[1] >= 60 || x[2] >= 60) return NaN;
+      v = x[0] + x[1] / 60 + x[2] / 3600;
+    } else {
+      const d = num(s);
+      if (isNaN(d)) return NaN;
+      if (formato === 'dms') {
+        // dd.mmss : 89.072682 = 89°07'26.82"
+        const g = Math.floor(d + 1e-12);
+        const resto = (d - g) * 100;
+        const m = Math.floor(resto + 1e-9);
+        const sg = (resto - m) * 100;
+        if (m >= 60 || sg >= 60.0000001) return NaN;
+        v = g + m / 60 + sg / 3600;
+      } else v = d;
+    }
+    return (neg ? -v : v) * signo;
+  }
+
+  /** Grados decimales -> 89°07'26.82" */
+  function gms(v, dec = 2, conSigno = false) {
+    if (v == null || isNaN(v)) return '—';
+    const neg = v < 0;
+    const f = Math.pow(10, dec);
+    const tot = Math.round(Math.abs(v) * 3600 * f) / f;
+    const g = Math.floor(tot / 3600 + 1e-12);
+    const m = Math.floor((tot - g * 3600) / 60 + 1e-12);
+    let s = tot - g * 3600 - m * 60;
+    if (s < 0) s = 0;
+    const ss = s.toFixed(dec).padStart(dec ? dec + 3 : 2, '0');
+    return (neg && conSigno ? '-' : '') + `${g}°${String(m).padStart(2, '0')}'${ss}"`;
+  }
+  function latGms(v) { return gms(v, 4) + (v >= 0 ? ' N' : ' S'); }
+  function lonGms(v) { return gms(v, 4) + (v >= 0 ? ' E' : ' W'); }
+
+  function azimut(dE, dN) { return norm360(Math.atan2(dE, dN) * DEG); }
+  function rumbo(dE, dN) {
+    if (dE === 0 && dN === 0) return '—';
+    const r = Math.atan2(Math.abs(dE), Math.abs(dN)) * DEG;
+    return `${dN >= 0 ? 'N' : 'S'} ${gms(r)} ${dE >= 0 ? 'E' : 'W'}`;
+  }
+
+  /** Cadenamiento: 1234.5 -> "1+234.500" ; acepta "1+234.5" */
+  function km(v, dec = 3) {
+    if (isNaN(v)) return '—';
+    const neg = v < 0; v = Math.abs(v);
+    let k = Math.floor(v / 1000 + 1e-12);
+    let r = v - k * 1000;
+    if (+r.toFixed(dec) >= 1000) { k++; r = 0; }
+    return (neg ? '-' : '') + k + '+' + r.toFixed(dec).padStart(dec + 4, '0');
+  }
+  function parseKm(txt) {
+    const s = String(txt ?? '').trim();
+    const m = s.match(/^(-?\d+)\s*\+\s*(\d+(?:[.,]\d*)?)$/);
+    if (m) { const k = +m[1]; const r = num(m[2]); return (k < 0 || m[1].startsWith('-') ? -1 : 1) * (Math.abs(k) * 1000 + r); }
+    return num(s);
+  }
+
+  const fx = (v, d = 3) => (v == null || isNaN(v)) ? '—' : Number(v).toFixed(d);
+  const fmil = (v, d = 3) => (v == null || isNaN(v)) ? '—' :
+    Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  const G = {
+    k0, RAD, DEG, norm360, norm180, zonaNatural, geoAUtm, utmAGeo, factorCombinado,
+    parseZona, textoZona, epsg, num, ang, gms, latGms, lonGms, azimut, rumbo, km, parseKm, fx, fmil
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = G;
+  root.G = G;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* GEO-UTM PRO Campo — Cálculos topográficos.
+ * Cada función devuelve un "informe": { titulo, resumen:[[clave,valor]], tablas:[{titulo,cols,rows}],
+ *   avisos:[], geom:{...}, datos:{...numéricos para pruebas} }
+ */
+(function (root) {
+  'use strict';
+  const G = root.G || (typeof require !== 'undefined' ? require('./geo.js') : null);
+  const { RAD, DEG, norm360, norm180, fx, fmil, gms, rumbo, azimut, km } = G;
+  const hyp = Math.hypot;
+
+  function err(msg) { const e = new Error(msg); e.usuario = true; throw e; }
+  function req(v, nombre) { if (v == null || isNaN(v)) err(`Falta o no es válido: ${nombre}`); return v; }
+
+  // ---------------------------------------------------------------- INVERSA
+  function inversa(p1, p2, op = {}) {
+    req(p1.E, 'Este del punto 1'); req(p1.N, 'Norte del punto 1');
+    req(p2.E, 'Este del punto 2'); req(p2.N, 'Norte del punto 2');
+    const dE = p2.E - p1.E, dN = p2.N - p1.N;
+    const dh = hyp(dE, dN);
+    const tieneZ = !isNaN(p1.Z) && !isNaN(p2.Z) && p1.Z != null && p2.Z != null;
+    const dZ = tieneZ ? p2.Z - p1.Z : NaN;
+    const di = tieneZ ? hyp(dh, dZ) : NaN;
+    const az = azimut(dE, dN);
+    const res = [
+      ['Distancia horizontal (cuadrícula)', fx(dh) + ' m'],
+      ['Azimut', gms(az)],
+      ['Rumbo', rumbo(dE, dN)],
+      ['Azimut inverso', gms(norm360(az + 180))],
+      ['ΔE (Este)', fx(dE) + ' m'],
+      ['ΔN (Norte)', fx(dN) + ' m'],
+    ];
+    if (tieneZ) {
+      res.push(['Desnivel ΔZ', fx(dZ) + ' m'], ['Distancia inclinada', fx(di) + ' m'],
+        ['Pendiente', dh > 0 ? fx(dZ / dh * 100, 2) + ' %' : '—'],
+        ['Ángulo vertical', dh > 0 ? gms(Math.atan2(dZ, dh) * DEG, 1, true) : '—']);
+    }
+    if (op.fc) res.push(['Distancia de terreno (÷ factor ' + op.fc.toFixed(8) + ')', fx(dh / op.fc) + ' m']);
+    return {
+      titulo: `Inversa ${p1.nombre || 'P1'} → ${p2.nombre || 'P2'}`, resumen: res, tablas: [], avisos: [],
+      geom: { lineas: [[p1, p2]], puntos: [p1, p2] }, datos: { dh, az, dZ, di }
+    };
+  }
+
+  /** Distancias acumuladas en una serie de puntos (camino). */
+  function distanciasSerie(pts) {
+    if (pts.length < 2) err('Seleccione al menos 2 puntos.');
+    let acum = 0;
+    const rows = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      const d = hyp(b.E - a.E, b.N - a.N);
+      acum += d;
+      rows.push([a.nombre, b.nombre, gms(azimut(b.E - a.E, b.N - a.N)), rumbo(b.E - a.E, b.N - a.N), fx(d), fx(acum)]);
+    }
+    return {
+      titulo: 'Distancias entre puntos', resumen: [['Longitud total', fx(acum) + ' m'], ['Tramos', String(rows.length)]],
+      tablas: [{ titulo: 'Tramos', cols: ['De', 'A', 'Azimut', 'Rumbo', 'Distancia (m)', 'Acumulada (m)'], rows }],
+      avisos: [], geom: { polilineas: [pts], puntos: pts }, datos: { total: acum }
+    };
+  }
+
+  // ---------------------------------------------------------------- CURVA HORIZONTAL SIMPLE
+  /**
+   * op: { kmPI, delta (°), modo:'R'|'G', R, G (grado por arco de 20 m), intervalo, sentido:'D'|'I',
+   *       piE, piN, azEntrada (° opcional) }
+   */
+  function curvaHorizontal(op) {
+    const delta = req(op.delta, 'Deflexión Δ');
+    if (delta <= 0 || delta >= 180) err('Δ debe estar entre 0° y 180°.');
+    let R, Gc;
+    if (op.modo === 'G') { Gc = req(op.G, 'Grado de curvatura'); if (Gc <= 0) err('Gc debe ser positivo.'); R = 1145.915590 / Gc; }
+    else { R = req(op.R, 'Radio'); if (R <= 0) err('El radio debe ser positivo.'); Gc = 1145.915590 / R; }
+    const kmPI = req(op.kmPI, 'Cadenamiento del PI');
+    const inter = op.intervalo > 0 ? op.intervalo : 20;
+    const d2 = delta / 2 * RAD;
+    const ST = R * Math.tan(d2), LC = Math.PI * R * delta / 180, CL = 2 * R * Math.sin(d2);
+    const E = R * (1 / Math.cos(d2) - 1), M = R * (1 - Math.cos(d2));
+    const kmPC = kmPI - ST, kmPT = kmPC + LC;
+    const signo = op.sentido === 'I' ? -1 : 1;
+
+    const conCoords = !isNaN(op.piE) && !isNaN(op.piN) && !isNaN(op.azEntrada) && op.piE != null && op.azEntrada != null;
+    let PC, PT, CC, azSal;
+    if (conCoords) {
+      const az = op.azEntrada * RAD;
+      PC = { nombre: 'PC', E: op.piE - ST * Math.sin(az), N: op.piN - ST * Math.cos(az) };
+      azSal = norm360(op.azEntrada + signo * delta);
+      PT = { nombre: 'PT', E: op.piE + ST * Math.sin(azSal * RAD), N: op.piN + ST * Math.cos(azSal * RAD) };
+      const azC = (op.azEntrada + signo * 90) * RAD;
+      CC = { nombre: 'Centro', E: PC.E + R * Math.sin(azC), N: PC.N + R * Math.cos(azC) };
+    }
+
+    // Estaciones: PC, cadenamientos cerrados, PT
+    const ests = [kmPC];
+    let s = Math.ceil((kmPC + 1e-9) / inter) * inter;
+    while (s < kmPT - 1e-9) { ests.push(s); s += inter; }
+    ests.push(kmPT);
+
+    const rows = [], pts = [];
+    let prevL = 0;
+    ests.forEach((st, i) => {
+      const l = st - kmPC;
+      const defl = l * 90 / (Math.PI * R);            // deflexión acumulada (°) = Δl/2
+      const cuerdaPC = 2 * R * Math.sin(defl * RAD);
+      const cuerda = 2 * R * Math.sin((l - prevL) * 90 / (Math.PI * R) * RAD);
+      const nombre = i === 0 ? 'PC' : i === ests.length - 1 ? 'PT' : '';
+      const row = [km(st), nombre, fx(l), i === 0 ? '—' : fx(cuerda), gms(defl), fx(cuerdaPC)];
+      if (conCoords) {
+        const azc = (op.azEntrada + signo * defl) * RAD;
+        const p = { nombre: nombre || km(st, 2), E: PC.E + cuerdaPC * Math.sin(azc), N: PC.N + cuerdaPC * Math.cos(azc) };
+        pts.push(p);
+        row.push(fx(p.N), fx(p.E));
+      }
+      rows.push(row);
+      prevL = l;
+    });
+
+    const resumen = [
+      ['Radio R', fx(R) + ' m'], ['Grado de curvatura Gc (arco 20 m)', gms(Gc)],
+      ['Deflexión Δ', gms(delta) + (op.sentido === 'I' ? ' Izq.' : ' Der.')],
+      ['Subtangente ST', fx(ST) + ' m'], ['Longitud de curva LC', fx(LC) + ' m'],
+      ['Cuerda larga CL', fx(CL) + ' m'], ['Externa E', fx(E) + ' m'], ['Ordenada media M', fx(M) + ' m'],
+      ['PI', km(kmPI)], ['PC', km(kmPC)], ['PT', km(kmPT)],
+      ['Deflexión por metro', gms(90 / (Math.PI * R), 3)]
+    ];
+    const cols = ['Estación', 'Punto', 'Arco desde PC (m)', 'Cuerda parcial (m)', 'Deflexión acumulada', 'Cuerda desde PC (m)'];
+    const avisos = [];
+    if (conCoords) {
+      cols.push('Norte (Y)', 'Este (X)');
+      const ult = pts[pts.length - 1];
+      const dif = hyp(ult.E - PT.E, ult.N - PT.N);
+      resumen.push(['Azimut de salida', gms(azSal)], ['PC (Y, X)', `${fx(PC.N)}, ${fx(PC.E)}`],
+        ['PT (Y, X)', `${fx(PT.N)}, ${fx(PT.E)}`], ['Centro (Y, X)', `${fx(CC.N)}, ${fx(CC.E)}`]);
+      if (dif > 0.001) avisos.push(`Diferencia de cierre del PT: ${fx(dif)} m.`);
+    }
+    return {
+      titulo: `Curva horizontal PI ${km(kmPI)}`, resumen,
+      tablas: [{ titulo: 'Tabla de replanteo por deflexiones (desde el PC)', cols, rows }], avisos,
+      geom: conCoords ? { polilineas: [pts], lineas: [[PC, { nombre: 'PI', E: op.piE, N: op.piN }], [{ nombre: 'PI', E: op.piE, N: op.piN }, PT]], puntos: [PC, PT, CC, { nombre: 'PI', E: op.piE, N: op.piN }] } : null,
+      datos: { R, Gc, ST, LC, CL, E, M, kmPC, kmPT, pts, PC, PT, CC }
+    };
+  }
+
+  // ---------------------------------------------------------------- REPLANTEO
+  /** Estación total: est {E,N,Z}, ref {E,N}, objetivos [{nombre,E,N,Z}], ai, hp */
+  function replanteoET(est, ref, objetivos, op = {}) {
+    req(est.E, 'Este de la estación'); req(est.N, 'Norte de la estación');
+    req(ref.E, 'Este de la referencia'); req(ref.N, 'Norte de la referencia');
+    if (!objetivos.length) err('Agregue al menos un punto a replantear.');
+    const azRef = azimut(ref.E - est.E, ref.N - est.N);
+    const ai = isNaN(op.ai) ? 0 : op.ai, hp = isNaN(op.hp) ? 0 : op.hp;
+    const rows = [];
+    const datos = [];
+    objetivos.forEach(o => {
+      const dE = o.E - est.E, dN = o.N - est.N, dh = hyp(dE, dN);
+      const az = azimut(dE, dN);
+      const ah = norm360(az - azRef);
+      let dz = NaN, di = NaN, zen = NaN;
+      if (o.Z != null && !isNaN(o.Z) && est.Z != null && !isNaN(est.Z)) {
+        dz = (o.Z + hp) - (est.Z + ai);
+        di = hyp(dh, dz);
+        zen = 90 - Math.atan2(dz, dh) * DEG;
+      }
+      rows.push([o.nombre, gms(az), gms(ah), fx(dh), isNaN(zen) ? '—' : gms(zen), isNaN(di) ? '—' : fx(di), isNaN(dz) ? '—' : fx(o.Z - est.Z)]);
+      datos.push({ az, ah, dh, zen, di });
+    });
+    return {
+      titulo: `Replanteo desde ${est.nombre || 'estación'}`,
+      resumen: [['Estación', `${est.nombre || ''} (Y ${fx(est.N)}, X ${fx(est.E)})`], ['Referencia (visado atrás)', ref.nombre || ''],
+        ['Azimut a la referencia', gms(azRef)], ['Altura instrumento / prisma', `${fx(ai)} / ${fx(hp)} m`],
+        ['Procedimiento', 'Visar la referencia con 0°00\'00" y girar a la derecha el ángulo horizontal indicado']],
+      tablas: [{ titulo: 'Datos de replanteo', cols: ['Punto', 'Azimut', 'Áng. horizontal (der.)', 'Dist. horizontal (m)', 'Áng. cenital', 'Dist. inclinada (m)', 'Desnivel (m)'], rows }],
+      avisos: [], geom: { lineas: [[est, ref], ...objetivos.map(o => [est, o])], puntos: [est, ref, ...objetivos] },
+      datos: { azRef, filas: datos }
+    };
+  }
+
+  /** Replanteo con GNSS / GPS: posición actual vs. objetivo */
+  function replanteoGPS(act, obj) {
+    const dE = obj.E - act.E, dN = obj.N - act.N, d = hyp(dE, dN);
+    const dZ = (obj.Z != null && act.Z != null && !isNaN(obj.Z) && !isNaN(act.Z)) ? obj.Z - act.Z : NaN;
+    return {
+      d, dE, dN, az: azimut(dE, dN), dZ,
+      instruccion: `${dN >= 0 ? 'Norte' : 'Sur'} ${fx(Math.abs(dN), 2)} m · ${dE >= 0 ? 'Este' : 'Oeste'} ${fx(Math.abs(dE), 2)} m`
+        + (isNaN(dZ) ? '' : ` · ${dZ >= 0 ? 'Relleno' : 'Corte'} ${fx(Math.abs(dZ), 2)} m`)
+    };
+  }
+
+  // ---------------------------------------------------------------- OFFSET (DESPLAZAMIENTO)
+  function _eje(A, B) {
+    req(A.E, 'Este de A'); req(A.N, 'Norte de A'); req(B.E, 'Este de B'); req(B.N, 'Norte de B');
+    const L = hyp(B.E - A.E, B.N - A.N);
+    if (L < 1e-9) err('A y B no pueden ser el mismo punto.');
+    return { L, ux: (B.E - A.E) / L, uy: (B.N - A.N) / L, az: azimut(B.E - A.E, B.N - A.N) };
+  }
+  /** Punto -> cadenamiento y desplazamiento (+ derecha / - izquierda) respecto a la línea A→B */
+  function offsetDePuntos(A, B, pts, kmA = 0) {
+    const ej = _eje(A, B);
+    const rows = [], datos = [];
+    pts.forEach(p => {
+      const vx = p.E - A.E, vy = p.N - A.N;
+      const t = vx * ej.ux + vy * ej.uy;
+      const o = vx * ej.uy - vy * ej.ux;
+      rows.push([p.nombre, km(kmA + t), fx(t), fx(Math.abs(o)) + (Math.abs(o) < 0.0005 ? '' : o > 0 ? ' Der.' : ' Izq.'),
+        t < -1e-6 || t > ej.L + 1e-6 ? 'Fuera del tramo' : 'Dentro']);
+      datos.push({ t, o });
+    });
+    return {
+      titulo: `Desplazamientos respecto a ${A.nombre || 'A'}→${B.nombre || 'B'}`,
+      resumen: [['Longitud A→B', fx(ej.L) + ' m'], ['Azimut A→B', gms(ej.az)], ['Cadenamiento de A', km(kmA)]],
+      tablas: [{ titulo: 'Cadenamiento y desplazamiento', cols: ['Punto', 'Cadenamiento', 'Distancia sobre eje (m)', 'Desplazamiento (m)', 'Posición'], rows }],
+      avisos: [], geom: { lineas: [[A, B]], puntos: [A, B, ...pts] }, datos
+    };
+  }
+  /** Cadenamiento + desplazamiento -> coordenadas. lista [{nombre, km, off}] (off + derecha) */
+  function coordsDeOffset(A, B, lista, kmA = 0) {
+    const ej = _eje(A, B);
+    const pts = lista.map((x, i) => {
+      const t = x.km - kmA;
+      return { nombre: x.nombre || `O${i + 1}`, E: A.E + t * ej.ux + x.off * ej.uy, N: A.N + t * ej.uy - x.off * ej.ux, km: x.km, off: x.off };
+    });
+    return {
+      titulo: `Puntos por desplazamiento sobre ${A.nombre || 'A'}→${B.nombre || 'B'}`,
+      resumen: [['Longitud A→B', fx(ej.L) + ' m'], ['Azimut A→B', gms(ej.az)], ['Puntos generados', String(pts.length)]],
+      tablas: [{ titulo: 'Coordenadas calculadas', cols: ['Punto', 'Cadenamiento', 'Desplaz. (m)', 'Norte (Y)', 'Este (X)'],
+        rows: pts.map(p => [p.nombre, km(p.km), fx(Math.abs(p.off)) + (p.off > 0 ? ' Der.' : p.off < 0 ? ' Izq.' : ' Eje'), fx(p.N), fx(p.E)]) }],
+      avisos: [], geom: { lineas: [[A, B]], puntos: [A, B, ...pts] }, datos: { pts }
+    };
+  }
+  /** Genera eje y paralelas cada 'intervalo' m con desplazamientos (p.ej. [-5, 0, 5]) */
+  function seccionesPorIntervalo(A, B, kmA, intervalo, offsets) {
+    const ej = _eje(A, B);
+    if (!(intervalo > 0)) err('El intervalo debe ser mayor que cero.');
+    const lista = [];
+    const kmFin = kmA + ej.L;
+    let k = Math.ceil((kmA - 1e-9) / intervalo) * intervalo;
+    const cads = [kmA];
+    while (k < kmFin - 1e-9) { if (k > kmA + 1e-9) cads.push(k); k += intervalo; }
+    cads.push(kmFin);
+    cads.forEach(c => offsets.forEach(o => lista.push({ nombre: `${km(c, 0)}${o === 0 ? 'E' : o > 0 ? 'D' + Math.abs(o) : 'I' + Math.abs(o)}`, km: c, off: o })));
+    return coordsDeOffset(A, B, lista, kmA);
+  }
+
+  // ---------------------------------------------------------------- TALUDES (sección transversal)
+  /**
+   * op: { cotaTerreno (en el eje), cotaRasante (corona), semiancho, taludCorte (H:1V), taludTerraplen (H:1V),
+   *       pendIzq %, pendDer % (pendiente del terreno: + sube alejándose del eje) }
+   */
+  function taludes(op) {
+    const zT = req(op.cotaTerreno, 'Cota del terreno en el eje');
+    const zR = req(op.cotaRasante, 'Cota de rasante / corona');
+    const b = req(op.semiancho, 'Semiancho de corona');
+    const kc = req(op.taludCorte, 'Talud de corte'), kt = req(op.taludTerraplen, 'Talud de terraplén');
+    if (kc <= 0 || kt <= 0 || b < 0) err('Los taludes deben ser positivos y el semiancho no negativo.');
+    const lados = [['Izquierdo', (op.pendIzq || 0) / 100], ['Derecho', (op.pendDer || 0) / 100]];
+    const res = [], rows = [], avisos = [], sec = { b, zR, zT, lados: [] };
+    let areaCorte = 0, areaTerr = 0;
+    lados.forEach(([nombre, p]) => {
+      const zTb = zT + p * b;              // terreno bajo el hombro
+      const terraplen = zR > zTb;
+      const k = terraplen ? kt : kc;
+      let x;
+      if (terraplen) {
+        if (p + 1 / k <= 0) { avisos.push(`Lado ${nombre}: el terreno baja más que el talud; el terraplén no intercepta.`); sec.lados.push(null); return; }
+        x = (zR - zT + b / k) / (p + 1 / k);
+      } else {
+        if (1 / k - p <= 0) { avisos.push(`Lado ${nombre}: el terreno sube más que el talud; el corte no intercepta.`); sec.lados.push(null); return; }
+        x = (zT - zR + b / k) / (1 / k - p);
+      }
+      const zc = zT + p * x;
+      const h = Math.abs(zc - zR), dh = x - b, li = hyp(dh, h);
+      // área de la media sección (eje-hombro-chaflán-terreno)
+      const poly = [[0, zR], [b, zR], [x, zc], [0, zT]];
+      let A2 = 0; for (let i = 0; i < 4; i++) { const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % 4]; A2 += x1 * y2 - x2 * y1; }
+      const area = Math.abs(A2) / 2;
+      if ((zR - zT) * (zR - zTb) < 0) avisos.push(`Lado ${nombre}: sección mixta bajo la corona; el área es aproximada.`);
+      if (terraplen) areaTerr += area; else areaCorte += area;
+      rows.push([nombre, terraplen ? 'Terraplén' : 'Corte', `${k}:1`, fx(x), fx(zc), fx(h), fx(dh), fx(li), fx(area, 2)]);
+      sec.lados.push({ x, zc, terraplen, p });
+    });
+    const tipoEje = zR > zT ? `Terraplén ${fx(zR - zT)} m` : zR < zT ? `Corte ${fx(zT - zR)} m` : 'Rasante = terreno';
+    res.push(['Espesor en el eje', tipoEje], ['Ancho de corona', fx(2 * b) + ' m'],
+      ['Área de corte', fx(areaCorte, 2) + ' m²'], ['Área de terraplén', fx(areaTerr, 2) + ' m²'],
+      ['Ángulo talud corte', gms(Math.atan(1 / kc) * DEG, 0) + ` (${fx(100 / kc, 1)} %)`],
+      ['Ángulo talud terraplén', gms(Math.atan(1 / kt) * DEG, 0) + ` (${fx(100 / kt, 1)} %)`]);
+    return {
+      titulo: `Sección y taludes (rasante ${fx(zR)} / terreno ${fx(zT)})`, resumen: res,
+      tablas: [{ titulo: 'Chaflanes (ceros) por lado', cols: ['Lado', 'Tipo', 'Talud H:V', 'Dist. eje a chaflán (m)', 'Cota chaflán', 'Altura talud (m)', 'Proy. horiz. talud (m)', 'Long. inclinada (m)', 'Área (m²)'], rows }],
+      avisos, seccion: sec, datos: { areaCorte, areaTerr, lados: sec.lados }
+    };
+  }
+
+  // ---------------------------------------------------------------- POLÍGONO POR COORDENADAS
+  function poligono(pts) {
+    if (pts.length < 3) err('Se requieren al menos 3 vértices.');
+    pts = pts.slice();
+    if (pts.length > 3) {
+      const a = pts[0], z = pts[pts.length - 1];
+      if (hyp(a.E - z.E, a.N - z.N) < 0.001) pts.pop();
+    }
+    const n = pts.length, o = pts[0];
+    let s = 0, per = 0;
+    const rows = [];
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], q = pts[(i + 1) % n];
+      const dE = q.E - p.E, dN = q.N - p.N, d = hyp(dE, dN);
+      per += d;
+      s += (p.E - o.E) * (q.N - o.N) - (q.E - o.E) * (p.N - o.N);
+      rows.push([p.nombre, q.nombre, rumbo(dE, dN), fx(d), q.nombre, fx(q.N), fx(q.E)]);
+    }
+    const area = Math.abs(s) / 2;
+    const avisos = [];
+    if (cruza(pts)) avisos.push('Los lados se cruzan entre sí: revise el orden de los vértices.');
+    return {
+      titulo: `Polígono de ${n} vértices`,
+      resumen: [['Superficie', fmil(area) + ' m²'], ['Hectáreas', fx(area / 10000, 4) + ' ha'],
+        ['Perímetro', fmil(perOrZero(per)) + ' m'], ['Sentido', s > 0 ? 'Antihorario' : 'Horario']],
+      tablas: [{ titulo: 'Cuadro de construcción', cols: ['EST', 'PV', 'Rumbo', 'Distancia (m)', 'V', 'Y (Norte)', 'X (Este)'], rows }],
+      avisos, geom: { poligonos: [pts], puntos: pts }, datos: { area, per, sentido: Math.sign(s) }
+    };
+  }
+  const perOrZero = v => v || 0;
+  function cruza(pts) {
+    const n = pts.length;
+    const or = (p, q, r) => (q.E - p.E) * (r.N - p.N) - (q.N - p.N) * (r.E - p.E);
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      if (j === i + 1 || (i === 0 && j === n - 1)) continue;
+      const a = pts[i], b = pts[(i + 1) % n], c = pts[j], d = pts[(j + 1) % n];
+      const d1 = or(c, d, a), d2 = or(c, d, b), d3 = or(a, b, c), d4 = or(a, b, d);
+      if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------- COMPENSACIÓN COMÚN
+  function compensar(lados, eE, eN, metodo) {
+    const sumD = lados.reduce((s, l) => s + l.d, 0);
+    const sumAE = lados.reduce((s, l) => s + Math.abs(l.dE), 0);
+    const sumAN = lados.reduce((s, l) => s + Math.abs(l.dN), 0);
+    lados.forEach(l => {
+      if (metodo === 'transito') {
+        l.cE = sumAE > 0 ? -eE * Math.abs(l.dE) / sumAE : -eE / lados.length;
+        l.cN = sumAN > 0 ? -eN * Math.abs(l.dN) / sumAN : -eN / lados.length;
+      } else {
+        l.cE = -eE * l.d / sumD;
+        l.cN = -eN * l.d / sumD;
+      }
+    });
+    return sumD;
+  }
+
+  // ---------------------------------------------------------------- CIERRE DE POLIGONAL CERRADA
+  /**
+   * op: { estaciones:[{nombre, angulo (° interior), dist (m al siguiente)}], E0, N0, az0 (° de est1→est2),
+   *       sentido:'horario'|'antihorario', tolA (seg, coef. a√n), precisionMin (p.ej. 5000), metodo:'brujula'|'transito',
+   *       factor (opcional: distancia × factor) }
+   */
+  function cierrePoligonal(op) {
+    const est = op.estaciones;
+    const n = est.length;
+    if (n < 3) err('La poligonal cerrada necesita al menos 3 estaciones.');
+    est.forEach((s, i) => { req(s.angulo, `Ángulo en ${s.nombre || 'estación ' + (i + 1)}`); req(s.dist, `Distancia desde ${s.nombre || 'estación ' + (i + 1)}`); });
+    req(op.E0, 'Este inicial'); req(op.N0, 'Norte inicial'); req(op.az0, 'Azimut inicial');
+    const factor = op.factor > 0 ? op.factor : 1;
+
+    const suma = est.reduce((s, x) => s + x.angulo, 0);
+    const teorica = (n - 2) * 180;
+    const errA = suma - teorica;                 // grados
+    const tolA = (op.tolA > 0 ? op.tolA : 30) * Math.sqrt(n) / 3600;
+    const corr = -errA / n;
+    const angC = est.map(s => s.angulo + corr);
+    // ángulo a la derecha: recorrido antihorario => interior; horario => 360 - interior
+    const der = angC.map(x => op.sentido === 'horario' ? 360 - x : x);
+
+    const az = [norm360(op.az0)];
+    for (let i = 1; i < n; i++) az.push(norm360(az[i - 1] + 180 + der[i]));
+    const azCierre = norm360(az[n - 1] + 180 + der[0]);   // debe regresar al azimut inicial
+    const difAz = norm180(azCierre - az[0]);
+
+    const lados = est.map((s, i) => {
+      const d = s.dist * factor;
+      return { de: s.nombre, a: est[(i + 1) % n].nombre, az: az[i], d, dE: d * Math.sin(az[i] * RAD), dN: d * Math.cos(az[i] * RAD) };
+    });
+    const eE = lados.reduce((s, l) => s + l.dE, 0), eN = lados.reduce((s, l) => s + l.dN, 0);
+    const eL = hyp(eE, eN);
+    const per = compensar(lados, eE, eN, op.metodo);
+    const prec = eL > 0 ? per / eL : Infinity;
+    const precMin = op.precisionMin > 0 ? op.precisionMin : 5000;
+
+    const pts = [{ nombre: est[0].nombre, E: op.E0, N: op.N0 }];
+    lados.forEach((l, i) => {
+      if (i === n - 1) return;
+      const p = pts[i];
+      pts.push({ nombre: est[i + 1].nombre, E: p.E + l.dE + l.cE, N: p.N + l.dN + l.cN });
+    });
+    const pol = poligono(pts);
+
+    const avisos = [];
+    const angOK = Math.abs(errA) <= tolA, linOK = prec >= precMin;
+    if (!angOK) avisos.push(`Error angular ${gms(errA, 1, true)} mayor que la tolerancia ${gms(tolA, 1)}: revise lecturas antes de compensar.`);
+    if (!linOK) avisos.push(`Precisión 1:${Math.round(prec)} menor que la mínima 1:${precMin}.`);
+    if (Math.abs(difAz) > 1e-6) avisos.push('El azimut no cierra tras la corrección; verifique el sentido del recorrido.');
+
+    return {
+      titulo: `Cierre de poligonal cerrada (${n} estaciones)`,
+      resumen: [
+        ['Suma de ángulos medidos', gms(suma)], ['Suma teórica (n−2)·180°', gms(teorica)],
+        ['Error angular', gms(errA, 1, true)], ['Tolerancia angular (' + (op.tolA || 30) + '"·√n)', gms(tolA, 1)],
+        ['Corrección por ángulo', gms(corr, 2, true)], ['Estado angular', angOK ? '✔ Dentro de tolerancia' : '✖ Fuera de tolerancia'],
+        ['Error en Este (ΣΔE)', fx(eE, 4) + ' m'], ['Error en Norte (ΣΔN)', fx(eN, 4) + ' m'],
+        ['Error lineal de cierre', fx(eL, 4) + ' m'], ['Perímetro', fx(per) + ' m'],
+        ['Precisión', eL > 0 ? '1 : ' + Math.round(prec).toLocaleString('en-US') : 'Cierre perfecto'],
+        ['Estado lineal', linOK ? `✔ Cumple (mín. 1:${precMin})` : `✖ No cumple (mín. 1:${precMin})`],
+        ['Compensación', op.metodo === 'transito' ? 'Regla del tránsito' : 'Regla de la brújula (Bowditch)'],
+        ['Superficie', fmil(pol.datos.area) + ' m²  (' + fx(pol.datos.area / 10000, 4) + ' ha)'],
+      ].concat(factor !== 1 ? [['Factor aplicado a distancias', factor.toFixed(8)]] : []),
+      tablas: [
+        { titulo: 'Ángulos y azimuts', cols: ['Estación', 'Ángulo medido', 'Corrección', 'Ángulo corregido', 'Lado', 'Azimut', 'Rumbo'],
+          rows: est.map((s, i) => [s.nombre, gms(s.angulo), gms(corr, 2, true), gms(angC[i]), `${lados[i].de}-${lados[i].a}`, gms(az[i]), rumbo(lados[i].dE, lados[i].dN)]) },
+        { titulo: 'Proyecciones y compensación', cols: ['Lado', 'Distancia (m)', 'ΔN', 'ΔE', 'Corr. N', 'Corr. E', 'ΔN comp.', 'ΔE comp.'],
+          rows: lados.map(l => [`${l.de}-${l.a}`, fx(l.d), fx(l.dN, 4), fx(l.dE, 4), fx(l.cN, 4), fx(l.cE, 4), fx(l.dN + l.cN, 4), fx(l.dE + l.cE, 4)])
+            .concat([['Σ', fx(per), fx(eN, 4), fx(eE, 4), fx(-eN, 4), fx(-eE, 4), '0.0000', '0.0000']]) },
+        { titulo: 'Coordenadas compensadas', cols: ['Estación', 'Norte (Y)', 'Este (X)'], rows: pts.map(p => [p.nombre, fx(p.N), fx(p.E)]) },
+        pol.tablas[0]
+      ],
+      avisos: avisos.concat(pol.avisos), geom: { poligonos: [pts], puntos: pts },
+      datos: { errA, eE, eN, eL, prec, pts, area: pol.datos.area, az }
+    };
+  }
+
+  // ---------------------------------------------------------------- POLIGONAL DE CONTROL (abierta, ligada en ambos extremos)
+  /**
+   * op: { A, B (inicio conocidos: atrás e inicial), C, D (final y referencia final; D opcional),
+   *       estaciones:[{nombre, angulo (° a la derecha), dist (m al siguiente; la última sin distancia)}]  // primera = B, última = C
+   *       tolA, precisionMin, metodo, factor (combinado UTM) }
+   */
+  function poligonalControl(op) {
+    const { A, B, C, D } = op;
+    [['A', A], ['B', B], ['C', C]].forEach(([k, p]) => { req(p && p.E, `Este de ${k}`); req(p && p.N, `Norte de ${k}`); });
+    const usaD = D && !isNaN(D.E) && !isNaN(D.N) && D.E != null && D.N != null;
+    const est = op.estaciones;
+    const m = est.length;
+    if (m < 2) err('Capture al menos la estación inicial (B) y la final (C).');
+    est.forEach((s, i) => {
+      if (i < m - 1 || usaD) req(s.angulo, `Ángulo en ${s.nombre || 'estación ' + (i + 1)}`);
+      if (i < m - 1) req(s.dist, `Distancia desde ${s.nombre || 'estación ' + (i + 1)}`);
+    });
+    const factor = op.factor > 0 ? op.factor : 1;
+    const azAB = azimut(B.E - A.E, B.N - A.N);
+    const nAng = usaD ? m : m - 1;
+
+    // azimuts sin corregir
+    const azSin = [];
+    let azPrev = azAB;
+    for (let i = 0; i < nAng; i++) { azPrev = norm360(azPrev + 180 + est[i].angulo); azSin.push(azPrev); }
+    let errA = 0, tolA = (op.tolA > 0 ? op.tolA : 30) * Math.sqrt(nAng) / 3600, azCD = NaN;
+    if (usaD) {
+      azCD = azimut(D.E - C.E, D.N - C.N);
+      errA = norm180(azSin[m - 1] - azCD);
+    }
+    const az = azSin.map((x, i) => norm360(x - errA * (i + 1) / nAng));
+
+    const lados = [];
+    for (let i = 0; i < m - 1; i++) {
+      const d = est[i].dist * factor;
+      lados.push({ de: est[i].nombre, a: est[i + 1].nombre, az: az[i], dist: est[i].dist, d, dE: d * Math.sin(az[i] * RAD), dN: d * Math.cos(az[i] * RAD) });
+    }
+    const sE = lados.reduce((s, l) => s + l.dE, 0), sN = lados.reduce((s, l) => s + l.dN, 0);
+    const eE = B.E + sE - C.E, eN = B.N + sN - C.N, eL = hyp(eE, eN);
+    const L = compensar(lados, eE, eN, op.metodo);
+    const prec = eL > 0 ? L / eL : Infinity, precMin = op.precisionMin > 0 ? op.precisionMin : 10000;
+    const pts = [{ nombre: est[0].nombre, E: B.E, N: B.N }];
+    lados.forEach((l, i) => { const p = pts[i]; pts.push({ nombre: est[i + 1].nombre, E: p.E + l.dE + l.cE, N: p.N + l.dN + l.cN }); });
+
+    const angOK = Math.abs(errA) <= tolA, linOK = prec >= precMin;
+    const avisos = [];
+    if (usaD && !angOK) avisos.push(`Error angular ${gms(errA, 1, true)} fuera de tolerancia (${gms(tolA, 1)}).`);
+    if (!linOK) avisos.push(`Precisión 1:${Math.round(prec)} menor que la mínima 1:${precMin}.`);
+    if (!usaD) avisos.push('Sin punto de orientación final (D): no se comprobó el cierre angular.');
+
+    const resumen = [
+      ['Azimut de partida A→B', gms(azAB)],
+      ['Azimut de llegada C→D (conocido)', usaD ? gms(azCD) : '—'],
+      ['Azimut C→D calculado', usaD ? gms(azSin[m - 1]) : '—'],
+      ['Error angular', usaD ? gms(errA, 1, true) : '—'], ['Tolerancia angular', gms(tolA, 1)],
+      ['Estado angular', usaD ? (angOK ? '✔ Dentro de tolerancia' : '✖ Fuera de tolerancia') : 'No comprobado'],
+      ['Error en Este', fx(eE, 4) + ' m'], ['Error en Norte', fx(eN, 4) + ' m'], ['Error lineal', fx(eL, 4) + ' m'],
+      ['Longitud de la poligonal', fx(L) + ' m'], ['Precisión', eL > 0 ? '1 : ' + Math.round(prec).toLocaleString('en-US') : 'Cierre perfecto'],
+      ['Estado lineal', linOK ? `✔ Cumple (mín. 1:${precMin})` : `✖ No cumple (mín. 1:${precMin})`],
+      ['Compensación', op.metodo === 'transito' ? 'Regla del tránsito' : 'Regla de la brújula (Bowditch)'],
+      ['Factor de distancias (terreno → UTM)', factor.toFixed(8)]
+    ];
+    return {
+      titulo: `Poligonal de control ${est[0].nombre} → ${est[m - 1].nombre}`, resumen,
+      tablas: [
+        { titulo: 'Ángulos y azimuts', cols: ['Estación', 'Ángulo a la derecha', 'Corrección', 'Azimut corregido', 'Hacia'],
+          rows: az.map((x, i) => [est[i].nombre, gms(est[i].angulo), gms(-errA / nAng, 2, true), gms(x), i < m - 1 ? est[i + 1].nombre : 'D']) },
+        { titulo: 'Proyecciones y compensación', cols: ['Lado', 'Dist. medida', 'Dist. UTM', 'ΔN', 'ΔE', 'Corr. N', 'Corr. E'],
+          rows: lados.map(l => [`${l.de}-${l.a}`, fx(l.dist), fx(l.d), fx(l.dN, 4), fx(l.dE, 4), fx(l.cN, 4), fx(l.cE, 4)]) },
+        { titulo: 'Coordenadas UTM compensadas', cols: ['Estación', 'Norte (Y)', 'Este (X)'], rows: pts.map(p => [p.nombre, fx(p.N), fx(p.E)]) }
+      ],
+      avisos, geom: { polilineas: [[{ ...A, nombre: A.nombre || 'A' }, ...pts].concat(usaD ? [{ ...D, nombre: D.nombre || 'D' }] : [])], puntos: [{ ...A, nombre: A.nombre || 'A' }, ...pts].concat(usaD ? [{ ...D, nombre: D.nombre || 'D' }] : []) },
+      datos: { errA, eE, eN, eL, prec, pts, az }
+    };
+  }
+
+  // ---------------------------------------------------------------- NIVELACIÓN DIFERENCIAL (BANCOS DE NIVEL)
+  /**
+   * op: { cotaInicial, filas:[{punto, atras, adelante, intermedia, dist}], tipo:'circuito'|'ligada'|'abierta',
+   *       cotaFinal (conocida, para 'ligada'), coefTol (mm·√km), distTotal (km, si no hay distancias) }
+   */
+  function nivelacion(op) {
+    const z0 = req(op.cotaInicial, 'Cota del banco inicial');
+    const f = op.filas.filter(r => r.punto || !isNaN(r.atras) || !isNaN(r.adelante) || !isNaN(r.intermedia));
+    if (f.length < 2) err('Capture al menos dos puntos.');
+    if (isNaN(f[0].atras)) err('El primer punto (banco inicial) debe tener lectura atrás (+).');
+    let AI = NaN, z = z0, sumA = 0, sumAd = 0, dAcum = 0, setup = 0;
+    const out = [];
+    f.forEach((r, i) => {
+      const d = isNaN(r.dist) ? 0 : r.dist;
+      if (i === 0) {
+        out.push({ ...r, cota: z0, AI: z0 + r.atras, dAcum: 0, setup: 0, tipo: 'BN' });
+        AI = z0 + r.atras; sumA += r.atras; setup = 1; return;
+      }
+      if (!isNaN(r.intermedia) && isNaN(r.adelante)) {
+        out.push({ ...r, cota: AI - r.intermedia, AI: NaN, dAcum, setup, tipo: 'Intermedia', intermediaDe: true });
+        return;
+      }
+      if (isNaN(r.adelante)) err(`Fila ${i + 1} (${r.punto || ''}): falta lectura adelante (−) o intermedia.`);
+      dAcum += d;
+      z = AI - r.adelante; sumAd += r.adelante;
+      const fila = { ...r, cota: z, dAcum, setup, tipo: isNaN(r.atras) ? 'Final' : 'PL' };
+      if (!isNaN(r.atras)) { AI = z + r.atras; sumA += r.atras; fila.AI = AI; setup++; } else fila.AI = NaN;
+      out.push(fila);
+    });
+    const ult = [...out].reverse().find(x => !x.intermediaDe);
+    const zFin = ult.cota;
+    const comprob = sumA - sumAd, difCotas = zFin - z0;
+    const aritOK = Math.abs(comprob - difCotas) < 1e-6;
+
+    let objetivo = NaN;
+    if (op.tipo === 'circuito') objetivo = z0;
+    else if (op.tipo === 'ligada') objetivo = req(op.cotaFinal, 'Cota conocida del banco final');
+    const errC = isNaN(objetivo) ? NaN : zFin - objetivo;
+    const Lkm = dAcum > 0 ? dAcum / 1000 : (op.distTotal > 0 ? op.distTotal : NaN);
+    const coef = op.coefTol > 0 ? op.coefTol : 10;
+    const tol = isNaN(Lkm) ? NaN : coef * Math.sqrt(Lkm) / 1000;
+    const cumple = isNaN(errC) || isNaN(tol) ? null : Math.abs(errC) <= tol;
+
+    // Compensación proporcional a la distancia acumulada (o al número de puesta)
+    const nSet = ult.setup;
+    out.forEach(r => {
+      if (isNaN(errC)) { r.corr = 0; }
+      else if (dAcum > 0) r.corr = -errC * r.dAcum / dAcum;
+      else r.corr = -errC * (r.tipo === 'BN' ? 0 : r.setup) / nSet;
+      r.cotaComp = r.cota + r.corr;
+    });
+
+    const avisos = [];
+    if (!aritOK) avisos.push('La comprobación aritmética no coincide: revise el registro.');
+    if (cumple === false) avisos.push(`Error de cierre ${fx(errC * 1000, 1)} mm mayor que la tolerancia ${fx(tol * 1000, 1)} mm: repetir la nivelación.`);
+    const res = [
+      ['Cota banco inicial', fx(z0, 4) + ' m'], ['Σ lecturas atrás (+)', fx(sumA, 4)], ['Σ lecturas adelante (−)', fx(sumAd, 4)],
+      ['Σ(+) − Σ(−)', fx(comprob, 4) + ' m'], ['Cota final − cota inicial', fx(difCotas, 4) + ' m'],
+      ['Comprobación aritmética', aritOK ? '✔ Correcta' : '✖ No coincide'],
+      ['Cota final calculada', fx(zFin, 4) + ' m']];
+    if (!isNaN(errC)) {
+      res.push(['Cota final de referencia', fx(objetivo, 4) + ' m'], ['Error de cierre', fx(errC * 1000, 1) + ' mm'],
+        ['Longitud nivelada', isNaN(Lkm) ? '—' : fx(Lkm, 3) + ' km'],
+        ['Tolerancia (' + coef + ' mm·√K)', isNaN(tol) ? 'Capture distancias' : fx(tol * 1000, 1) + ' mm'],
+        ['Resultado', cumple === null ? '—' : cumple ? '✔ Cumple tolerancia' : '✖ No cumple'],
+        ['Compensación', dAcum > 0 ? 'Proporcional a la distancia' : 'Proporcional al número de puestas']);
+    }
+    return {
+      titulo: `Nivelación diferencial ${f[0].punto || 'BN'} → ${ult.punto || ''}`, resumen: res,
+      tablas: [{ titulo: 'Registro de nivelación', cols: ['Punto', 'Atrás (+)', 'Alt. instr.', 'Adelante (−)', 'Intermedia', 'Dist. acum. (m)', 'Cota', 'Corrección', 'Cota compensada'],
+        rows: out.map(r => [r.punto, isNaN(r.atras) ? '' : fx(r.atras, 4), isNaN(r.AI) ? '' : fx(r.AI, 4), isNaN(r.adelante) ? '' : fx(r.adelante, 4),
+          isNaN(r.intermedia) ? '' : fx(r.intermedia, 4), fx(r.dAcum, 2), fx(r.cota, 4), isNaN(errC) ? '' : fx(r.corr * 1000, 1) + ' mm', fx(r.cotaComp, 4)]) }],
+      avisos, perfil: out.map(r => ({ nombre: r.punto, x: r.dAcum, z: r.cotaComp })),
+      datos: { zFin, errC, tol, cumple, aritOK, filas: out }
+    };
+  }
+
+  const C = { inversa, distanciasSerie, curvaHorizontal, replanteoET, replanteoGPS, offsetDePuntos, coordsDeOffset, seccionesPorIntervalo, taludes, poligono, cierrePoligonal, poligonalControl, nivelacion };
+  if (typeof module !== 'undefined' && module.exports) module.exports = C;
+  root.C = C;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* GEO-UTM PRO Campo — Dibujos SVG: plano, sección transversal y perfil */
+(function (root) {
+  'use strict';
+  const G = root.G;
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function paso(x) { if (!(x > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(x))); const m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+
+  /** geom: {poligonos, polilineas, lineas, puntos} con {nombre,E,N} */
+  function plano(geom, op = {}) {
+    if (!geom) return '';
+    const W = op.w || 640, H = op.h || 440;
+    const todos = [];
+    ['poligonos', 'polilineas', 'lineas'].forEach(k => (geom[k] || []).forEach(l => l.forEach(p => todos.push(p))));
+    (geom.puntos || []).forEach(p => todos.push(p));
+    const val = todos.filter(p => p && isFinite(p.E) && isFinite(p.N));
+    if (!val.length) return '';
+    let minX = Math.min(...val.map(p => p.E)), maxX = Math.max(...val.map(p => p.E));
+    let minY = Math.min(...val.map(p => p.N)), maxY = Math.max(...val.map(p => p.N));
+    const dx = Math.max(maxX - minX, 1e-3), dy = Math.max(maxY - minY, 1e-3);
+    const mI = 70, mD = 70, mS = 40, mInf = 44;
+    const aw = W - mI - mD, ah = H - mS - mInf;
+    const s = Math.min(aw / dx, ah / dy);
+    const ox = mI + (aw - dx * s) / 2, oy = mS + ah - (ah - dy * s) / 2;
+    const X = e => ox + (e - minX) * s, Y = n => oy - (n - minY) * s;
+    let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="plano" font-family="Segoe UI,Roboto,Arial,sans-serif">`;
+    o += `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" fill="#fff" stroke="#0d47a1" stroke-width="1.5"/>`;
+    // cuadrícula
+    const x0 = minX - (ox - mI) / s, x1 = x0 + aw / s, y0 = minY - (mS + ah - oy) / s, y1 = y0 + ah / s;
+    const st = paso(Math.max(x1 - x0, y1 - y0) / 5);
+    const fmt = v => st >= 1 ? v.toFixed(0) : v.toFixed(2);
+    for (let x = Math.ceil(x0 / st) * st; x <= x1; x += st) {
+      o += `<line x1="${X(x)}" y1="${mS - 6}" x2="${X(x)}" y2="${H - mInf + 6}" stroke="#e3e8ef" stroke-dasharray="4 3"/>`;
+      o += `<text x="${X(x)}" y="${H - mInf + 18}" font-size="9" fill="#78869a" text-anchor="middle">${fmt(x)} E</text>`;
+    }
+    for (let y = Math.ceil(y0 / st) * st; y <= y1; y += st) {
+      o += `<line x1="${mI - 6}" y1="${Y(y)}" x2="${W - mD + 6}" y2="${Y(y)}" stroke="#e3e8ef" stroke-dasharray="4 3"/>`;
+      o += `<text x="12" y="${Y(y)}" font-size="9" fill="#78869a" transform="rotate(-90 12 ${Y(y)})" text-anchor="middle">${fmt(y)} N</text>`;
+    }
+    const pts = arr => arr.map(p => `${X(p.E).toFixed(1)},${Y(p.N).toFixed(1)}`).join(' ');
+    (geom.poligonos || []).forEach(pol => {
+      o += `<polygon points="${pts(pol)}" fill="rgba(21,101,192,.14)" stroke="#0d47a1" stroke-width="2"/>`;
+      // rumbo/distancia de cada lado
+      const cx = pol.reduce((a, p) => a + X(p.E), 0) / pol.length, cy = pol.reduce((a, p) => a + Y(p.N), 0) / pol.length;
+      if (pol.length <= 24) pol.forEach((p, i) => {
+        const q = pol[(i + 1) % pol.length];
+        const x1 = X(p.E), y1 = Y(p.N), x2 = X(q.E), y2 = Y(q.N);
+        const L = Math.hypot(x2 - x1, y2 - y1); if (L < 40) return;
+        let nx = -(y2 - y1) / L, ny = (x2 - x1) / L;
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        if (nx * (mx - cx) + ny * (my - cy) < 0) { nx = -nx; ny = -ny; }
+        let an = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; if (an > 90) an -= 180; if (an < -90) an += 180;
+        const d = Math.hypot(q.E - p.E, q.N - p.N);
+        const tx = mx + nx * 9, ty = my + ny * 9;
+        o += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" font-size="8.5" fill="#1b7a3a" text-anchor="middle" dominant-baseline="middle" transform="rotate(${an.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${d.toFixed(2)} m</text>`;
+      });
+    });
+    (geom.polilineas || []).forEach(l => { o += `<polyline points="${pts(l)}" fill="none" stroke="#e65100" stroke-width="2.2"/>`; });
+    (geom.lineas || []).forEach(l => { o += `<polyline points="${pts(l)}" fill="none" stroke="#546e7a" stroke-width="1.3" stroke-dasharray="6 4"/>`; });
+    const vistos = new Set();
+    const cxAll = val.reduce((a, p) => a + X(p.E), 0) / val.length;
+    (geom.puntos || []).forEach(p => {
+      if (!p || !isFinite(p.E)) return;
+      const key = p.E.toFixed(3) + ',' + p.N.toFixed(3);
+      if (vistos.has(key)) return; vistos.add(key);
+      const x = X(p.E), y = Y(p.N);
+      const der = x >= cxAll;
+      o += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="#d32f2f" stroke="#fff" stroke-width="1"/>`;
+      if ((geom.puntos || []).length <= 60)
+        o += `<text x="${(x + (der ? 6 : -6)).toFixed(1)}" y="${(y - 5).toFixed(1)}" font-size="10" font-weight="700" fill="#1a2433" text-anchor="${der ? 'start' : 'end'}">${esc(p.nombre)}</text>`;
+    });
+    // norte y escala
+    o += `<g transform="translate(${W - 34},40)"><circle r="15" fill="#fff" stroke="#0d47a1"/><path d="M0,-12 L-5,5 L0,1 L5,5 Z" fill="#d32f2f"/><text y="-19" font-size="10" font-weight="700" text-anchor="middle">N</text></g>`;
+    const lm = paso(aw / s / 4), lp = lm * s;
+    o += `<g transform="translate(${mI},${H - 14})"><rect width="${lp / 2}" height="4" fill="#1a2433"/><rect width="${lp}" height="4" fill="none" stroke="#1a2433"/>` +
+      `<text y="-3" font-size="8.5">0</text><text x="${lp}" y="-3" font-size="8.5" text-anchor="end">${lm >= 1 ? lm.toFixed(0) : lm.toFixed(2)} m</text></g>`;
+    return o + '</svg>';
+  }
+
+  /** Sección transversal para taludes */
+  function seccion(sec, op = {}) {
+    if (!sec) return '';
+    const W = op.w || 640, H = op.h || 300;
+    const ladoX = (l, sg) => l ? sg * l.x : sg * (sec.b + 5);
+    const xi = ladoX(sec.lados[0], -1), xd = ladoX(sec.lados[1], 1);
+    const p = [{ x: xi, z: sec.lados[0] ? sec.lados[0].zc : sec.zR }, { x: -sec.b, z: sec.zR }, { x: sec.b, z: sec.zR }, { x: xd, z: sec.lados[1] ? sec.lados[1].zc : sec.zR }];
+    const ext = Math.max(Math.abs(xi), Math.abs(xd)) * 1.2 + 2;
+    const tz = x => sec.zT + (x < 0 ? (sec.lados[0] ? sec.lados[0].p : 0) * -x : (sec.lados[1] ? sec.lados[1].p : 0) * x);
+    const ter = [{ x: -ext, z: tz(-ext) }, { x: 0, z: sec.zT }, { x: ext, z: tz(ext) }];
+    const zs = p.map(q => q.z).concat(ter.map(q => q.z));
+    const zmin = Math.min(...zs), zmax = Math.max(...zs);
+    const m = 40, aw = W - 2 * m, ah = H - 2 * m - 20;
+    const sx = aw / (2 * ext), sz = Math.min(ah / Math.max(zmax - zmin, 0.5), sx * 5);
+    const X = x => W / 2 + x * sx, Z = z => m + ah - (z - zmin) * sz + 10;
+    const pl = a => a.map(q => `${X(q.x).toFixed(1)},${Z(q.z).toFixed(1)}`).join(' ');
+    let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="plano" font-family="Segoe UI,Roboto,Arial,sans-serif">`;
+    o += `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" fill="#fff" stroke="#0d47a1" stroke-width="1.5"/>`;
+    o += `<polyline points="${pl(ter)}" fill="none" stroke="#6d4c41" stroke-width="2"/>`;
+    // relleno corte/terraplén por lado
+    [[0, -1], [1, 1]].forEach(([i, sg]) => {
+      const l = sec.lados[i]; if (!l) return;
+      const poly = [{ x: 0, z: sec.zR }, { x: sg * sec.b, z: sec.zR }, { x: sg * l.x, z: l.zc }, { x: 0, z: sec.zT }];
+      o += `<polygon points="${pl(poly)}" fill="${l.terraplen ? 'rgba(46,125,50,.25)' : 'rgba(211,47,47,.22)'}" stroke="none"/>`;
+    });
+    o += `<polyline points="${pl(p)}" fill="none" stroke="#0d47a1" stroke-width="2.4"/>`;
+    o += `<line x1="${X(0)}" y1="${m - 10}" x2="${X(0)}" y2="${H - m + 10}" stroke="#90a4ae" stroke-dasharray="5 4"/><text x="${X(0) + 4}" y="${m - 2}" font-size="10" fill="#546e7a">EJE</text>`;
+    [[0, -1], [1, 1]].forEach(([i, sg]) => {
+      const l = sec.lados[i]; if (!l) return;
+      const x = X(sg * l.x), y = Z(l.zc);
+      o += `<circle cx="${x}" cy="${y}" r="4" fill="#d32f2f"/><text x="${x}" y="${y + (l.terraplen ? 16 : -8)}" font-size="10" text-anchor="middle" font-weight="700">${l.x.toFixed(2)} m · ${l.zc.toFixed(2)}</text>`;
+    });
+    o += `<text x="${X(0)}" y="${Z(sec.zR) - 8}" font-size="10" text-anchor="middle" fill="#0d47a1" font-weight="700">Rasante ${sec.zR.toFixed(3)}</text>`;
+    o += `<text x="${X(0) + 4}" y="${Z(sec.zT) + 14}" font-size="10" fill="#6d4c41">Terreno ${sec.zT.toFixed(3)}</text>`;
+    o += `<g font-size="9.5" transform="translate(12,${H - 12})"><rect y="-8" width="10" height="8" fill="rgba(211,47,47,.35)"/><text x="14">Corte</text><rect x="60" y="-8" width="10" height="8" fill="rgba(46,125,50,.4)"/><text x="74">Terraplén</text></g>`;
+    return o + '</svg>';
+  }
+
+  /** Perfil de nivelación */
+  function perfil(puntos, op = {}) {
+    const p = (puntos || []).filter(q => isFinite(q.x) && isFinite(q.z));
+    if (p.length < 2) return '';
+    const W = op.w || 640, H = op.h || 260, m = 44;
+    const xmin = Math.min(...p.map(q => q.x)), xmax = Math.max(...p.map(q => q.x));
+    const zmin = Math.min(...p.map(q => q.z)), zmax = Math.max(...p.map(q => q.z));
+    const usaIndice = xmax - xmin < 1e-6;
+    const xs = p.map((q, i) => usaIndice ? i : q.x);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const X = x => m + (x - x0) / Math.max(x1 - x0, 1e-6) * (W - 2 * m);
+    const dz = Math.max(zmax - zmin, 0.1);
+    const Z = z => H - m - (z - zmin + dz * 0.1) / (dz * 1.2) * (H - 2 * m);
+    let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="plano" font-family="Segoe UI,Roboto,Arial,sans-serif">`;
+    o += `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" fill="#fff" stroke="#0d47a1" stroke-width="1.5"/>`;
+    for (let k = 0; k <= 4; k++) {
+      const z = zmin - dz * 0.1 + dz * 1.2 * k / 4;
+      o += `<line x1="${m}" x2="${W - m}" y1="${Z(z)}" y2="${Z(z)}" stroke="#e3e8ef"/><text x="${m - 4}" y="${Z(z) + 3}" font-size="9" text-anchor="end" fill="#78869a">${z.toFixed(2)}</text>`;
+    }
+    o += `<polyline points="${p.map((q, i) => `${X(xs[i]).toFixed(1)},${Z(q.z).toFixed(1)}`).join(' ')}" fill="none" stroke="#0d47a1" stroke-width="2"/>`;
+    p.forEach((q, i) => {
+      o += `<circle cx="${X(xs[i])}" cy="${Z(q.z)}" r="3.5" fill="#d32f2f"/>`;
+      if (p.length <= 30) o += `<text x="${X(xs[i])}" y="${Z(q.z) - 8}" font-size="9" text-anchor="middle" font-weight="700">${esc(q.nombre)}</text>`;
+    });
+    o += `<text x="${W / 2}" y="${H - 10}" font-size="9.5" text-anchor="middle" fill="#546e7a">${usaIndice ? 'Puntos en orden de nivelación' : 'Distancia acumulada (m)'} · cotas compensadas</text>`;
+    return o + '</svg>';
+  }
+
+  root.S = { plano, seccion, perfil, paso };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* GEO-UTM PRO Campo — Exportación: ZIP, Excel (.xlsx), CSV, KMZ, DXF. Sin librerías externas. */
+(function (root) {
+  'use strict';
+  const G = root.G || require('./geo.js');
+  const enc = new TextEncoder();
+
+  // ------------------------------------------------------------ ZIP (sin compresión)
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(archivos) { // [{nombre, datos: string|Uint8Array}]
+    const partes = [], central = [];
+    let offset = 0;
+    const d = new Date();
+    const hora = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const fecha = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    archivos.forEach(a => {
+      const nom = enc.encode(a.nombre);
+      const dat = typeof a.datos === 'string' ? enc.encode(a.datos) : a.datos;
+      const crc = crc32(dat);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, hora, true); lh.setUint16(12, fecha, true); lh.setUint32(14, crc, true);
+      lh.setUint32(18, dat.length, true); lh.setUint32(22, dat.length, true); lh.setUint16(26, nom.length, true); lh.setUint16(28, 0, true);
+      partes.push(new Uint8Array(lh.buffer), nom, dat);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, hora, true); ch.setUint16(14, fecha, true); ch.setUint32(16, crc, true);
+      ch.setUint32(20, dat.length, true); ch.setUint32(24, dat.length, true); ch.setUint16(28, nom.length, true);
+      ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), nom);
+      offset += 30 + nom.length + dat.length;
+    });
+    const tamCentral = central.reduce((s, x) => s + x.length, 0);
+    const fin = new DataView(new ArrayBuffer(22));
+    fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+    fin.setUint32(12, tamCentral, true); fin.setUint32(16, offset, true);
+    const todo = [...partes, ...central, new Uint8Array(fin.buffer)];
+    const out = new Uint8Array(todo.reduce((s, x) => s + x.length, 0));
+    let p = 0; todo.forEach(x => { out.set(x, p); p += x.length; });
+    return out;
+  }
+
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  // ------------------------------------------------------------ EXCEL
+  /** hojas: [{nombre, bloques:[{titulo, cols, rows}], anchos?}] */
+  function xlsx(hojas) {
+    const nombres = new Set();
+    hojas.forEach((h, i) => {
+      let n = String(h.nombre || 'Hoja' + (i + 1)).replace(/[\[\]:*?/\\]/g, ' ').slice(0, 31).trim() || 'Hoja' + (i + 1);
+      let base = n.slice(0, 28), k = 2;
+      while (nombres.has(n.toLowerCase())) n = base + ' ' + k++;
+      nombres.add(n.toLowerCase()); h._n = n;
+    });
+    const NS = 'http://schemas.openxmlformats.org/';
+    const files = [];
+    files.push({ nombre: '[Content_Types].xml', datos: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      `<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      hojas.map((h, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>' });
+    files.push({ nombre: '_rels/.rels', datos: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` });
+    files.push({ nombre: 'xl/workbook.xml', datos: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets>` +
+      hojas.map((h, i) => `<sheet name="${esc(h._n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>' });
+    files.push({ nombre: 'xl/_rels/workbook.xml.rels', datos: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}package/2006/relationships">` +
+      hojas.map((h, i) => `<Relationship Id="rId${i + 1}" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') +
+      `<Relationship Id="rId${hojas.length + 1}" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` });
+    files.push({ nombre: 'xl/styles.xml', datos: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}spreadsheetml/2006/main">` +
+      '<fonts count="3"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="12"/><color rgb="FF0D47A1"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1565C0"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD0D7E2"/></left><right style="thin"><color rgb="FFD0D7E2"/></right><top style="thin"><color rgb="FFD0D7E2"/></top><bottom style="thin"><color rgb="FFD0D7E2"/></bottom><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4">' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' });
+
+    const col = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+    hojas.forEach((h, hi) => {
+      const filas = [];
+      let maxCols = 1;
+      const anchos = [];
+      h.bloques.forEach((b, bi) => {
+        if (bi > 0) filas.push(null);
+        if (b.titulo) filas.push({ estilo: 2, celdas: [b.titulo] });
+        if (b.cols) filas.push({ estilo: 1, celdas: b.cols });
+        (b.rows || []).forEach(r => filas.push({ estilo: 0, celdas: r }));
+        if (b.cols) maxCols = Math.max(maxCols, b.cols.length);
+        (b.rows || []).concat(b.cols ? [b.cols] : []).forEach(r => r.forEach((v, i) => { anchos[i] = Math.max(anchos[i] || 8, Math.min(45, String(v ?? '').length + 2)); }));
+      });
+      let x = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}spreadsheetml/2006/main"><cols>`;
+      for (let c = 0; c < Math.max(maxCols, anchos.length); c++) x += `<col min="${c + 1}" max="${c + 1}" width="${anchos[c] || 10}" customWidth="1"/>`;
+      x += '</cols><sheetData>';
+      filas.forEach((f, r) => {
+        if (!f) return;
+        x += `<row r="${r + 1}">`;
+        f.celdas.forEach((v, c) => {
+          if (v == null || v === '') return;
+          const ref = col(c) + (r + 1);
+          const s = f.estilo === 2 && c > 0 ? 3 : f.estilo;
+          const numero = typeof v === 'number' ? v : (f.estilo === 0 && /^-?\d+(\.\d+)?$/.test(String(v).trim()) ? parseFloat(v) : null);
+          if (numero !== null && isFinite(numero)) x += `<c r="${ref}" s="${s}"><v>${numero}</v></c>`;
+          else x += `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+        });
+        x += '</row>';
+      });
+      x += '</sheetData></worksheet>';
+      files.push({ nombre: `xl/worksheets/sheet${hi + 1}.xml`, datos: x });
+    });
+    return new Blob([zip(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
+  // ------------------------------------------------------------ CSV
+  function csv(cols, rows) {
+    const c = v => { const s = String(v ?? ''); return /[",;\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const txt = [cols, ...rows].map(r => r.map(c).join(',')).join('\r\n');
+    return new Blob(['﻿' + txt], { type: 'text/csv;charset=utf-8' });
+  }
+  /** Divide línea CSV con comillas; detecta ; o tabulador */
+  function dividirCsv(linea) {
+    const sep = linea.includes(';') ? ';' : linea.includes('\t') ? '\t' : ',';
+    const out = []; let cur = '', q = false;
+    for (let i = 0; i < linea.length; i++) {
+      const ch = linea[i];
+      if (q) { if (ch === '"' && linea[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+      else if (ch === '"') q = true; else if (ch === sep) { out.push(cur.trim()); cur = ''; } else cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  // ------------------------------------------------------------ KMZ
+  /** capas: [{nombre, puntos:[{nombre,lat,lon,desc}], poligonos:[[{lat,lon}]], lineas:[[{lat,lon}]]}] */
+  function kmz(titulo, capas) {
+    const c = p => `${p.lon.toFixed(9)},${p.lat.toFixed(9)},0`;
+    let k = '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document>' +
+      `<name>${esc(titulo)}</name>` +
+      '<Style id="pol"><LineStyle><color>ffc06515</color><width>3</width></LineStyle><PolyStyle><color>4dc06515</color></PolyStyle></Style>' +
+      '<Style id="lin"><LineStyle><color>ff00d7ff</color><width>3</width></LineStyle></Style>' +
+      '<Style id="pt"><IconStyle><color>ff2828d0</color><scale>0.8</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle><LabelStyle><scale>0.8</scale></LabelStyle></Style>';
+    capas.forEach(cp => {
+      k += `<Folder><name>${esc(cp.nombre)}</name>`;
+      (cp.poligonos || []).forEach((pol, i) => {
+        let anillo = pol.slice();
+        let s = 0; for (let j = 0; j < anillo.length; j++) { const a = anillo[j], b = anillo[(j + 1) % anillo.length]; s += a.lon * b.lat - b.lon * a.lat; }
+        if (s < 0) anillo.reverse(); // KML: anillo exterior antihorario
+        k += `<Placemark><name>${esc(cp.nombre)} ${i + 1}</name><styleUrl>#pol</styleUrl><Polygon><tessellate>1</tessellate><altitudeMode>clampToGround</altitudeMode><outerBoundaryIs><LinearRing><coordinates>${anillo.map(c).join(' ')} ${c(anillo[0])}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`;
+      });
+      (cp.lineas || []).forEach((l, i) => {
+        k += `<Placemark><name>${esc(cp.nombre)} línea ${i + 1}</name><styleUrl>#lin</styleUrl><LineString><tessellate>1</tessellate><coordinates>${l.map(c).join(' ')}</coordinates></LineString></Placemark>`;
+      });
+      (cp.puntos || []).forEach(p => {
+        k += `<Placemark><name>${esc(p.nombre)}</name><description>${esc(p.desc || '')}</description><styleUrl>#pt</styleUrl><Point><coordinates>${c(p)}</coordinates></Point></Placemark>`;
+      });
+      k += '</Folder>';
+    });
+    k += '</Document></kml>';
+    return new Blob([zip([{ nombre: 'doc.kml', datos: k }])], { type: 'application/vnd.google-earth.kmz' });
+  }
+
+  // ------------------------------------------------------------ DXF (R12)
+  /** capas: [{nombre, color, puntos:[{nombre,E,N,Z}], poligonos:[[{E,N}]], lineas:[[{E,N}]]}] */
+  function dxf(capas) {
+    const todos = [];
+    capas.forEach(c => { (c.puntos || []).forEach(p => todos.push(p)); (c.poligonos || []).concat(c.lineas || []).forEach(l => l.forEach(p => todos.push(p))); });
+    if (!todos.length) throw new Error('No hay geometría para exportar.');
+    const minX = Math.min(...todos.map(p => p.E)), maxX = Math.max(...todos.map(p => p.E));
+    const minY = Math.min(...todos.map(p => p.N)), maxY = Math.max(...todos.map(p => p.N));
+    const ext = Math.max(maxX - minX, maxY - minY, 1);
+    const h = Math.max(0.05, +(ext / 100).toPrecision(1));
+    const o = [];
+    const g = (c, v) => { o.push(String(c), String(v)); };
+    const gn = (c, v) => g(c, (+v).toFixed(4));
+    const t = s => String(s ?? '').replace(/°/g, '%%d').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7E]/g, '');
+    const capaN = s => t(s).toUpperCase().replace(/[^A-Z0-9_\-]/g, '_').slice(0, 31) || 'CAPA';
+
+    g(0, 'SECTION'); g(2, 'HEADER'); g(9, '$ACADVER'); g(1, 'AC1009');
+    g(9, '$EXTMIN'); gn(10, minX - h * 5); gn(20, minY - h * 5); gn(30, 0);
+    g(9, '$EXTMAX'); gn(10, maxX + h * 5); gn(20, maxY + h * 5); gn(30, 0);
+    g(0, 'ENDSEC');
+    const capasDef = new Map();
+    capas.forEach((c, i) => {
+      const n = capaN(c.nombre);
+      if (!capasDef.has(n)) { capasDef.set(n, c.color || ((i % 6) + 1)); capasDef.set(n + '_TXT', 7); }
+    });
+    g(0, 'SECTION'); g(2, 'TABLES');
+    g(0, 'TABLE'); g(2, 'LTYPE'); g(70, 1); g(0, 'LTYPE'); g(2, 'CONTINUOUS'); g(70, 0); g(3, 'Solid line'); g(72, 65); g(73, 0); gn(40, 0); g(0, 'ENDTAB');
+    g(0, 'TABLE'); g(2, 'LAYER'); g(70, capasDef.size + 1);
+    g(0, 'LAYER'); g(2, '0'); g(70, 0); g(62, 7); g(6, 'CONTINUOUS');
+    capasDef.forEach((color, n) => { g(0, 'LAYER'); g(2, n); g(70, 0); g(62, color); g(6, 'CONTINUOUS'); });
+    g(0, 'ENDTAB'); g(0, 'ENDSEC');
+
+    g(0, 'SECTION'); g(2, 'ENTITIES');
+    const poly = (capa, pts, cerrada) => {
+      g(0, 'POLYLINE'); g(8, capa); g(66, 1); gn(10, 0); gn(20, 0); gn(30, 0); g(70, cerrada ? 1 : 0);
+      pts.forEach(p => { g(0, 'VERTEX'); g(8, capa); gn(10, p.E); gn(20, p.N); gn(30, 0); });
+      g(0, 'SEQEND'); g(8, capa);
+    };
+    capas.forEach(c => {
+      const cn = capaN(c.nombre);
+      (c.poligonos || []).forEach(p => poly(cn, p, true));
+      (c.lineas || []).forEach(p => poly(cn, p, false));
+      (c.puntos || []).forEach(p => {
+        const z = isNaN(p.Z) || p.Z == null ? 0 : p.Z;
+        g(0, 'POINT'); g(8, cn); gn(10, p.E); gn(20, p.N); gn(30, z);
+        g(0, 'CIRCLE'); g(8, cn); gn(10, p.E); gn(20, p.N); gn(30, 0); gn(40, h * 0.3);
+        g(0, 'TEXT'); g(8, cn + '_TXT'); gn(10, p.E + h * 0.6); gn(20, p.N + h * 0.3); gn(30, 0); gn(40, h); g(1, t(p.nombre));
+        if (p.Z != null && !isNaN(p.Z)) { g(0, 'TEXT'); g(8, cn + '_TXT'); gn(10, p.E + h * 0.6); gn(20, p.N - h * 1.1); gn(30, 0); gn(40, h * 0.7); g(1, (+p.Z).toFixed(3)); }
+      });
+    });
+    g(0, 'ENDSEC'); g(0, 'EOF');
+    return new Blob([o.join('\r\n') + '\r\n'], { type: 'application/dxf' });
+  }
+
+  // ------------------------------------------------------------ GUARDAR / COMPARTIR
+  async function guardar(nombre, blob) {
+    nombre = nombre.replace(/[^\w.\- ]+/g, '_');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  async function compartir(nombre, blob) {
+    nombre = nombre.replace(/[^\w.\- ]+/g, '_');
+    try {
+      const file = new File([blob], nombre, { type: blob.type || 'application/octet-stream' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: nombre }); return true; }
+    } catch (e) { if (e.name === 'AbortError') return true; }
+    await guardar(nombre, blob);
+    return false;
+  }
+
+  const X = { zip, crc32, xlsx, csv, dividirCsv, kmz, dxf, guardar, compartir };
+  if (typeof module !== 'undefined' && module.exports) module.exports = X;
+  root.X = X;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* GEO-UTM PRO Campo — Interfaz (estilo colector de campo) */
+(function () {
+  'use strict';
+  const { fx, fmil, gms, km } = G;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const hoy = () => new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+
+  // =====================================================================
+  // ESTADO Y ALMACENAMIENTO (localStorage, funciona sin internet)
+  // =====================================================================
+  const LS = 'geoutm.campo.v1';
+  let db = { actual: null, proyectos: {} };
+  try { db = JSON.parse(localStorage.getItem(LS)) || db; } catch (e) { }
+  function nuevoProyecto(nombre) {
+    const p = { id: uid(), nombre: nombre || 'Proyecto nuevo', cliente: '', ubicacion: '', operador: '', empresa: '', equipo: '',
+      zona: 12, sur: false, angulos: 'dms', creado: hoy(), puntos: [], trabajos: [], borradores: {} };
+    db.proyectos[p.id] = p; db.actual = p.id; return p;
+  }
+  if (!db.actual || !db.proyectos[db.actual]) nuevoProyecto('Proyecto demostración');
+  const P = () => db.proyectos[db.actual];
+  let tGuardar;
+  function guardarDB() {
+    clearTimeout(tGuardar);
+    tGuardar = setTimeout(() => {
+      try { localStorage.setItem(LS, JSON.stringify(db)); }
+      catch (e) { toast('No se pudo guardar: memoria del navegador llena. Exporte el respaldo y elimine trabajos.', 'err'); }
+    }, 250);
+  }
+
+  // =====================================================================
+  // UTILIDADES DE INTERFAZ
+  // =====================================================================
+  function toast(msg, tipo = '') {
+    const t = document.createElement('div');
+    t.className = 'toast ' + tipo; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.classList.add('ver'), 10);
+    setTimeout(() => { t.classList.remove('ver'); setTimeout(() => t.remove(), 300); }, tipo === 'err' ? 5000 : 2600);
+  }
+  function modal(titulo, html, botones = [{ t: 'Cerrar' }]) {
+    return new Promise(res => {
+      const m = document.createElement('div');
+      m.className = 'modal-fondo';
+      m.innerHTML = `<div class="modal"><div class="modal-tit">${esc(titulo)}</div><div class="modal-cuerpo">${html}</div>
+        <div class="modal-pie">${botones.map((b, i) => `<button class="btn ${b.c || (i === botones.length - 1 ? 'pri' : '')}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div></div>`;
+      document.body.appendChild(m);
+      m.addEventListener('click', e => {
+        const b = e.target.closest('[data-i]');
+        if (b) { const r = botones[+b.dataset.i].v; m.remove(); res({ valor: r, el: m }); }
+        else if (e.target === m) { m.remove(); res({ valor: undefined }); }
+      });
+      if (botones.onOpen) botones.onOpen(m);
+    });
+  }
+  const confirmar = (msg) => modal('Confirmar', `<p>${esc(msg)}</p>`, [{ t: 'Cancelar', v: false }, { t: 'Aceptar', v: true, c: 'pri' }]).then(r => !!r.valor);
+
+  // ---------------- Íconos (trazos simples) ----------------
+  const IC = {
+    poligonal: '<path d="M5 18 L9 6 L18 8 L20 17 Z"/><circle cx="5" cy="18" r="1.6"/><circle cx="9" cy="6" r="1.6"/><circle cx="18" cy="8" r="1.6"/><circle cx="20" cy="17" r="1.6"/>',
+    control: '<path d="M3 19 L8 13 L13 15 L21 6"/><path d="M3 19 l2 -4 l2 4 z"/><path d="M21 6 l-2 4 l-1 -3 z"/><circle cx="8" cy="13" r="1.6"/><circle cx="13" cy="15" r="1.6"/>',
+    nivel: '<path d="M3 20 h18"/><path d="M6 20 v-9 M18 20 v-5"/><rect x="9" y="5" width="6" height="4" rx="1"/><path d="M12 9 v11"/><path d="M4 11 h4 M16 15 h4"/>',
+    replanteo: '<path d="M12 3 v6 M12 15 v6 M3 12 h6 M15 12 h6"/><circle cx="12" cy="12" r="3"/><path d="M12 12 l5 -5"/>',
+    gps: '<path d="M12 21 s-7 -6.2 -7 -11 a7 7 0 0 1 14 0 c0 4.8 -7 11 -7 11 z"/><circle cx="12" cy="10" r="2.6"/>',
+    conversion: '<path d="M4 8 h13 l-3 -3 M20 16 h-13 l3 3"/><circle cx="4" cy="8" r="1.3"/><circle cx="20" cy="16" r="1.3"/>',
+    inversa: '<path d="M4 18 L20 6"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/><path d="M4 6 v4 M4 6 h4"/>',
+    curva: '<path d="M3 19 C 7 19, 9 6, 21 5"/><path d="M3 19 L12 10 L21 5" stroke-dasharray="2 2"/><circle cx="12" cy="10" r="1.4"/>',
+    offset: '<path d="M3 20 L21 4"/><path d="M10 14 l4 4"/><circle cx="15.5" cy="19.5" r="1.8"/><path d="M5 11 l2 2"/>',
+    talud: '<path d="M2 18 h5 l4 -7 h4 l7 9"/><path d="M2 21 h20" stroke-dasharray="2 2"/>',
+    area: '<path d="M4 6 L18 4 L20 18 L6 20 Z"/><path d="M8 9 h8 M8 12 h8 M8 15 h6" stroke-width="1.2"/>',
+    escala: '<path d="M3 15 h18 v4 h-18 z"/><path d="M6 15 v2 M9 15 v3 M12 15 v2 M15 15 v3 M18 15 v2"/><path d="M8 4 l4 4 l4 -4 M12 8 v4"/>',
+    proyecto: '<path d="M3 7 h7 l2 2 h9 v10 h-18 z"/>',
+    puntos: '<circle cx="6" cy="7" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="9" cy="17" r="2"/><circle cx="18" cy="16" r="2"/>',
+    medicion: '<path d="M12 3 l6 18 M12 3 l-6 18 M12 3 v18"/><circle cx="12" cy="3" r="1.5"/>',
+    calculos: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7 h8 M8 11 h2 M12 11 h2 M16 11 h0 M8 15 h2 M12 15 h2 M8 18 h2 M12 18 h4"/>',
+    reporte: '<path d="M6 3 h9 l4 4 v14 h-13 z"/><path d="M15 3 v4 h4 M9 12 h7 M9 15 h7 M9 18 h4"/>',
+    atras: '<path d="M15 5 l-7 7 l7 7"/>',
+    ayuda: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5 a2.5 2.5 0 1 1 3.5 2.3 c-.7 .4 -1 1 -1 1.7 M12 17 v.5"/>',
+  };
+  const icono = (k, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k] || ''}</svg>`;
+
+  // ---------------- Campos de formulario ----------------
+  /** tipo: num | ang | km | txt | lat */
+  function campo(id, etiqueta, op = {}) {
+    const tipo = op.tipo || 'num';
+    const im = tipo === 'txt' ? 'text' : (tipo === 'ang' || tipo === 'lat' || op.neg) ? 'text' : 'decimal';
+    const ph = op.ph ?? (tipo === 'ang' ? (P().angulos === 'dms' ? 'gg mm ss  ó  gg.mmss' : 'gg mm ss  ó  grados dec.') : tipo === 'km' ? '0+000.000' : '');
+    return `<label class="campo ${op.cls || ''}"><span>${esc(etiqueta)}${op.u ? ` <i>(${esc(op.u)})</i>` : ''}</span>
+      <input id="${id}" data-tipo="${tipo}" inputmode="${im}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(op.v ?? '')}">
+      ${tipo === 'ang' ? `<em class="eco" data-eco="${id}"></em>` : ''}</label>`;
+  }
+  function selector(id, etiqueta, opciones, op = {}) {
+    return `<label class="campo ${op.cls || ''}"><span>${esc(etiqueta)}</span><select id="${id}">${opciones.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label>`;
+  }
+  function casilla(id, etiqueta) { return `<label class="casilla"><input type="checkbox" id="${id}"><span>${esc(etiqueta)}</span></label>`; }
+  /** Bloque de punto: elegir de la base o capturar E/N(/Z) */
+  function bloquePunto(pref, titulo, op = {}) {
+    return `<fieldset class="pt" data-pref="${pref}"><legend>${esc(titulo)}</legend>
+      <div class="fila">${`<label class="campo"><span>De la base de puntos</span><select class="selpt" data-pref="${pref}"><option value="">— capturar —</option></select></label>`}
+      ${campo(pref + 'Nom', 'Nombre', { tipo: 'txt', v: op.nombre || '' })}</div>
+      <div class="fila">${campo(pref + 'N', 'Norte (Y)', { u: 'm' })}${campo(pref + 'E', 'Este (X)', { u: 'm' })}${op.z ? campo(pref + 'Z', 'Cota (Z)', { u: 'm', neg: true }) : ''}</div></fieldset>`;
+  }
+  const val = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+  const num = id => G.num(val(id));
+  const ang = id => G.ang(val(id), P().angulos);
+  const leerPunto = pref => ({ nombre: val(pref + 'Nom') || pref, N: num(pref + 'N'), E: num(pref + 'E'), Z: document.getElementById(pref + 'Z') ? num(pref + 'Z') : NaN });
+  function ponerPunto(pref, p) {
+    const s = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+    s(pref + 'Nom', p.nombre); s(pref + 'N', isFinite(p.N) ? p.N : ''); s(pref + 'E', isFinite(p.E) ? p.E : ''); s(pref + 'Z', isFinite(p.Z) ? p.Z : '');
+  }
+  function llenarSelectoresPuntos(cont) {
+    const ops = '<option value="">— capturar —</option>' + P().puntos.map((p, i) => `<option value="${i}">${esc(p.nombre)}  (${fx(p.N, 2)}, ${fx(p.E, 2)})</option>`).join('');
+    $$('.selpt', cont).forEach(s => {
+      s.innerHTML = ops;
+      s.onchange = () => { if (s.value !== '') { ponerPunto(s.dataset.pref, P().puntos[+s.value]); guardarBorrador(); } };
+    });
+  }
+
+  // ---------------- Tabla editable ----------------
+  /** cols: [{k, t, tipo}] ; filas: array de objetos con valores de texto */
+  function tablaEditable(id, cols, filas, op = {}) {
+    const fila = (f = {}) => `<tr>${cols.map(c => `<td><input data-k="${c.k}" data-tipo="${c.tipo || 'num'}" inputmode="${(c.tipo === 'txt' || c.tipo === 'ang') ? 'text' : 'decimal'}" value="${esc(f[c.k] ?? '')}" placeholder="${esc(c.ph || '')}"></td>`).join('')}<td class="acc"><button class="mini borrar" title="Eliminar fila">✕</button></td></tr>`;
+    return `<div class="tabla-ed" id="${id}" data-cols='${esc(JSON.stringify(cols))}'>
+      <div class="scroll"><table><thead><tr>${cols.map(c => `<th>${esc(c.t)}</th>`).join('')}<th></th></tr></thead>
+      <tbody>${(filas.length ? filas : [{}, {}, {}]).map(fila).join('')}</tbody></table></div>
+      <div class="tabla-acc"><button class="btn sec mini-btn agregar">＋ Fila</button>${op.base ? '<button class="btn sec mini-btn desde-base">Cargar de la base</button>' : ''}<button class="btn sec mini-btn pegar">Pegar de Excel</button></div></div>`;
+  }
+  function activarTabla(cont) {
+    $$('.tabla-ed', cont).forEach(t => {
+      const cols = JSON.parse(t.dataset.cols);
+      const tb = $('tbody', t);
+      const nuevaFila = (f = {}) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = cols.map(c => `<td><input data-k="${c.k}" data-tipo="${c.tipo || 'num'}" inputmode="${(c.tipo === 'txt' || c.tipo === 'ang') ? 'text' : 'decimal'}" value="${esc(f[c.k] ?? '')}" placeholder="${esc(c.ph || '')}"></td>`).join('') + '<td class="acc"><button class="mini borrar">✕</button></td>';
+        tb.appendChild(tr); return tr;
+      };
+      t.onclick = async e => {
+        if (e.target.closest('.borrar')) { e.target.closest('tr').remove(); guardarBorrador(); }
+        else if (e.target.closest('.agregar')) { const tr = nuevaFila(); $('input', tr).focus(); }
+        else if (e.target.closest('.desde-base')) {
+          const sel = await elegirPuntos('Elija los puntos en orden');
+          if (!sel) return;
+          tb.innerHTML = '';
+          sel.forEach(p => nuevaFila({ nombre: p.nombre, N: p.N, E: p.E, Z: isFinite(p.Z) ? p.Z : '' }));
+          guardarBorrador();
+        } else if (e.target.closest('.pegar')) {
+          const r = await modal('Pegar desde Excel o texto', `<p class="nota">Copie las celdas (columnas en este orden: ${cols.map(c => c.t).join(', ')}) y péguelas aquí.</p><textarea id="pegado" rows="8" style="width:100%"></textarea>`, [{ t: 'Cancelar', v: 0 }, { t: 'Pegar', v: 1 }]);
+          if (!r.valor) return;
+          const txt = $('#pegado', r.el).value;
+          const lineas = txt.split(/\r?\n/).filter(l => l.trim());
+          if (!lineas.length) return;
+          tb.innerHTML = '';
+          lineas.forEach(l => { const p = l.includes('\t') ? l.split('\t') : X.dividirCsv(l); const f = {}; cols.forEach((c, i) => f[c.k] = (p[i] || '').trim()); nuevaFila(f); });
+          guardarBorrador();
+        }
+      };
+    });
+  }
+  function leerTabla(id) {
+    const t = document.getElementById(id);
+    if (!t) return [];
+    return $$('tbody tr', t).map(tr => { const f = {}; $$('input', tr).forEach(i => f[i.dataset.k] = i.value.trim()); return f; })
+      .filter(f => Object.values(f).some(v => v !== ''));
+  }
+  function ponerTabla(id, filas) {
+    const t = document.getElementById(id); if (!t) return;
+    const cols = JSON.parse(t.dataset.cols);
+    $('tbody', t).innerHTML = filas.map(f => `<tr>${cols.map(c => `<td><input data-k="${c.k}" data-tipo="${c.tipo || 'num'}" inputmode="${(c.tipo === 'txt' || c.tipo === 'ang') ? 'text' : 'decimal'}" value="${esc(f[c.k] ?? '')}"></td>`).join('')}<td class="acc"><button class="mini borrar">✕</button></td></tr>`).join('');
+  }
+
+  async function elegirPuntos(titulo) {
+    const pts = P().puntos;
+    if (!pts.length) { toast('La base de puntos está vacía. Agregue o importe puntos primero.', 'err'); return null; }
+    const orden = [];
+    const html = `<p class="nota">Toque los puntos en el orden deseado.</p><div class="lista-sel">${pts.map((p, i) => `<button class="item-sel" data-i="${i}"><b>${esc(p.nombre)}</b><small>${fx(p.N, 3)} N · ${fx(p.E, 3)} E</small><span class="ord"></span></button>`).join('')}</div>`;
+    const bot = [{ t: 'Cancelar', v: 0 }, { t: 'Usar seleccionados', v: 1 }];
+    bot.onOpen = m => m.querySelector('.lista-sel').addEventListener('click', e => {
+      const b = e.target.closest('.item-sel'); if (!b) return; e.stopPropagation();
+      const i = +b.dataset.i, k = orden.indexOf(i);
+      if (k >= 0) orden.splice(k, 1); else orden.push(i);
+      $$('.item-sel', m).forEach(x => { const j = orden.indexOf(+x.dataset.i); x.classList.toggle('on', j >= 0); x.querySelector('.ord').textContent = j >= 0 ? j + 1 : ''; });
+    });
+    const r = await modal(titulo, html, bot);
+    return r.valor ? orden.map(i => pts[i]) : null;
+  }
+
+  // ---------------- Borradores (los datos capturados no se pierden) ----------------
+  let modActual = null;
+  function guardarBorrador() {
+    if (!modActual) return;
+    const cont = $('#vista');
+    const b = {};
+    $$('input[id], select[id]', cont).forEach(el => { if (el.type === 'checkbox') b[el.id] = el.checked; else b[el.id] = el.value; });
+    $$('.tabla-ed', cont).forEach(t => b['__tabla_' + t.id] = leerTabla(t.id));
+    const pa = pestanaActiva(); if (pa) b.__pest = pa;
+    P().borradores[modActual] = b;
+    guardarDB();
+  }
+  function restaurarBorrador(id) {
+    const b = P().borradores[id]; if (!b) return false;
+    Object.entries(b).forEach(([k, v]) => {
+      if (k.startsWith('__tabla_')) { if (v.length) ponerTabla(k.slice(8), v); return; }
+      const el = document.getElementById(k); if (!el) return;
+      if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+    });
+    return true;
+  }
+  function actualizarEcos(cont) {
+    $$('[data-eco]', cont).forEach(e => {
+      const v = val(e.dataset.eco);
+      if (!v.trim()) { e.textContent = ''; e.className = 'eco'; return; }
+      const a = G.ang(v, P().angulos);
+      e.textContent = isNaN(a) ? '✖ ángulo no válido' : '= ' + gms(a, 2, true);
+      e.className = 'eco ' + (isNaN(a) ? 'mal' : 'bien');
+    });
+  }
+
+  // =====================================================================
+  // RESULTADOS
+  // =====================================================================
+  function svgDe(inf) {
+    if (inf.seccion) return S.seccion(inf.seccion);
+    if (inf.perfil) return S.perfil(inf.perfil);
+    if (inf.geom) return S.plano(inf.geom);
+    return '';
+  }
+  function htmlInforme(inf, op = {}) {
+    let h = '';
+    (inf.avisos || []).forEach(a => h += `<div class="aviso">⚠ ${esc(a)}</div>`);
+    h += `<div class="kv">${(inf.resumen || []).map(([k, v]) => `<div class="${/✖/.test(v) ? 'mal' : /✔/.test(v) ? 'bien' : ''}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+    const svg = op.sinSvg ? '' : svgDe(inf);
+    if (svg) h += `<div class="dibujo">${svg}</div>`;
+    (inf.tablas || []).forEach(t => {
+      h += `<h4>${esc(t.titulo)}</h4><div class="scroll"><table class="res"><thead><tr>${t.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
+        t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
+    });
+    return h;
+  }
+  let ultimo = null; // último informe calculado
+  function mostrarResultado(inf, extra = {}) {
+    ultimo = { ...inf, modulo: modActual, puntosNuevos: extra.puntos || null };
+    const r = $('#resultado');
+    r.innerHTML = `<div class="card resultado"><div class="card-tit">${esc(inf.titulo)}</div>${htmlInforme(inf)}
+      <div class="acciones">
+        <button class="btn pri" id="bGuardarRep">Guardar en reporte</button>
+        ${extra.puntos && extra.puntos.length ? `<button class="btn sec" id="bGuardarPts">Guardar ${extra.puntos.length} punto(s)</button>` : ''}
+        <button class="btn sec" id="bXlsUno">Excel</button>
+        ${inf.geom ? '<button class="btn sec" id="bDxfUno">DXF</button><button class="btn sec" id="bKmzUno">KMZ</button>' : ''}
+      </div></div>`;
+    $('#bGuardarRep').onclick = () => {
+      P().trabajos.push({ id: uid(), modulo: modActual, fecha: hoy(), informe: limpiar(inf) });
+      guardarDB(); toast('Guardado en el reporte ✔'); actualizarInsignia();
+    };
+    if ($('#bGuardarPts')) $('#bGuardarPts').onclick = () => agregarPuntos(extra.puntos);
+    $('#bXlsUno').onclick = () => X.guardar(nombreArchivo(inf.titulo) + '.xlsx', X.xlsx([hojaDe(inf)]));
+    if ($('#bDxfUno')) $('#bDxfUno').onclick = () => X.guardar(nombreArchivo(inf.titulo) + '.dxf', X.dxf([capaDxf(inf)]));
+    if ($('#bKmzUno')) $('#bKmzUno').onclick = () => { const c = capaKmz(inf); if (c) X.guardar(nombreArchivo(inf.titulo) + '.kmz', X.kmz(inf.titulo, [c])); };
+    if (window.innerWidth < 900) r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  const limpiar = inf => JSON.parse(JSON.stringify({ titulo: inf.titulo, resumen: inf.resumen, tablas: inf.tablas, avisos: inf.avisos, geom: inf.geom || null, seccion: inf.seccion || null, perfil: inf.perfil || null }));
+  const nombreArchivo = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\- ]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 60) || 'GEO-UTM';
+  function agregarPuntos(lista) {
+    const pts = P().puntos;
+    let nuevos = 0, act = 0;
+    lista.forEach(p => {
+      const i = pts.findIndex(q => q.nombre === p.nombre);
+      const q = { nombre: p.nombre, N: +(+p.N).toFixed(4), E: +(+p.E).toFixed(4), Z: isFinite(p.Z) ? +(+p.Z).toFixed(4) : null, codigo: p.codigo || '' };
+      if (i >= 0) { pts[i] = q; act++; } else { pts.push(q); nuevos++; }
+    });
+    guardarDB();
+    toast(`${nuevos} punto(s) nuevo(s), ${act} actualizado(s)`);
+  }
+  function hojaDe(inf) {
+    return { nombre: inf.titulo.slice(0, 31), bloques: [{ titulo: inf.titulo, cols: ['Concepto', 'Valor'], rows: inf.resumen.map(r => [r[0], r[1]]) }]
+      .concat((inf.avisos || []).length ? [{ titulo: 'Avisos', cols: ['Aviso'], rows: inf.avisos.map(a => [a]) }] : [])
+      .concat(inf.tablas.map(t => ({ titulo: t.titulo, cols: t.cols, rows: t.rows }))) };
+  }
+  function capaDxf(inf) {
+    const g = inf.geom || {};
+    return { nombre: inf.titulo.slice(0, 28), poligonos: g.poligonos || [], lineas: (g.polilineas || []).concat(g.lineas || []), puntos: g.puntos || [] };
+  }
+  function aGeo(p) { const g = G.utmAGeo(p.E, p.N, P().zona, P().sur); return { ...p, lat: g.lat, lon: g.lon }; }
+  function utmValido(p) { return p.E > 100000 && p.E < 900000 && p.N > 0 && p.N < 10000000; }
+  function capaKmz(inf) {
+    const g = inf.geom || {};
+    const todos = [...(g.puntos || [])];
+    if (!todos.length || !todos.every(utmValido)) { toast('Las coordenadas no son UTM válidas para la zona del proyecto; no se puede generar KMZ.', 'err'); return null; }
+    return { nombre: inf.titulo, poligonos: (g.poligonos || []).map(l => l.map(aGeo)), lineas: (g.polilineas || []).concat(g.lineas || []).map(l => l.map(aGeo)),
+      puntos: (g.puntos || []).map(p => ({ ...aGeo(p), desc: `Y ${fx(p.N)}  X ${fx(p.E)}` })) };
+  }
+
+  // =====================================================================
+  // MÓDULOS
+  // =====================================================================
+  const M = {};
+  const sel = (arr) => arr.map(x => Array.isArray(x) ? x : [x, x]);
+
+  // ------------------------------------------------ CIERRE DE POLIGONAL
+  M.cierre = {
+    titulo: 'Cierre de poligonal', icono: 'poligonal', color: '#1565c0', grupo: 'medicion',
+    desc: 'Poligonal cerrada por ángulos interiores y distancias',
+    ayuda: `<p><b>Uso:</b> levantamiento de un predio con estación total recorriendo los vértices y midiendo el <b>ángulo interior</b> en cada uno y la distancia al siguiente.</p>
+      <ol><li><b>Condición angular:</b> Σ ángulos interiores = (n − 2)·180°. Error angular = Σ medida − Σ teórica.</li>
+      <li><b>Tolerancia angular:</b> T = a·√n (a = precisión del equipo en segundos, típico 10"–30").</li>
+      <li>Corrección por ángulo = −error / n. Azimut siguiente = azimut anterior + 180° + ángulo a la derecha (en recorrido horario se usa 360° − interior).</li>
+      <li><b>Proyecciones:</b> ΔN = D·cos Az, ΔE = D·sen Az. Error lineal = √(ΣΔN² + ΣΔE²). Precisión = 1 : (perímetro / error lineal).</li>
+      <li><b>Brújula (Bowditch):</b> corrección proporcional a la distancia del lado. <b>Tránsito:</b> proporcional a |ΔN| y |ΔE|.</li></ol>
+      <p>Con la opción UTM, las distancias medidas se multiplican por el <b>factor combinado</b> (escala × elevación) para obtener coordenadas UTM reales.</p>`,
+    html: () => `<div class="card"><div class="card-tit">Datos de partida</div>
+      <div class="fila">${campo('cE0', 'Este (X) inicial', { u: 'm', v: '' })}${campo('cN0', 'Norte (Y) inicial', { u: 'm' })}</div>
+      <div class="fila">${campo('cAz0', 'Azimut del 1.er lado (est. 1 → 2)', { tipo: 'ang' })}${selector('cSentido', 'Sentido del recorrido', [['antihorario', 'Antihorario (izquierda)'], ['horario', 'Horario (derecha)']])}</div>
+      <div class="fila">${selector('cMetodo', 'Compensación', [['brujula', 'Brújula (Bowditch)'], ['transito', 'Tránsito']])}${campo('cTolA', 'Tolerancia angular a·√n', { u: 'seg', v: '30' })}${campo('cPrec', 'Precisión mínima 1:', { v: '5000' })}</div>
+      <div class="fila">${casilla('cUtm', 'Coordenadas UTM: aplicar factor combinado a las distancias')}${campo('cAlt', 'Altura media', { u: 'm', v: '0' })}</div></div>
+      <div class="card"><div class="card-tit">Registro de campo</div>
+      ${tablaEditable('cTabla', [{ k: 'nombre', t: 'Estación', tipo: 'txt' }, { k: 'ang', t: 'Ángulo interior', tipo: 'ang', ph: 'gg mm ss' }, { k: 'dist', t: 'Distancia al siguiente (m)' }], [])}</div>`,
+    ejemplo: () => {
+      ponerVals({ cE0: '701545.044', cN0: '2853523.317', cAz0: '104 11 03', cSentido: 'antihorario', cMetodo: 'brujula', cTolA: '30', cPrec: '5000', cUtm: true, cAlt: '15' });
+      ponerTabla('cTabla', [['V1', '105 03 40', '222.068'], ['V2', '153 34 35', '292.846'], ['V3', '72 28 31', '471.330'], ['V4', '125 14 59', '275.528'], ['V5', '83 38 28', '443.174']].map(([nombre, ang, dist]) => ({ nombre, ang, dist })));
+    },
+    calcular: () => {
+      const est = leerTabla('cTabla').map((f, i) => ({ nombre: f.nombre || 'V' + (i + 1), angulo: G.ang(f.ang, P().angulos), dist: G.num(f.dist) }));
+      let factor = 1;
+      if ($('#cUtm').checked) factor = G.factorCombinado(num('cE0'), num('cN0'), P().zona, P().sur, num('cAlt') || 0).fc;
+      const inf = C.cierrePoligonal({ estaciones: est, E0: num('cE0'), N0: num('cN0'), az0: ang('cAz0'), sentido: val('cSentido'), metodo: val('cMetodo'), tolA: num('cTolA'), precisionMin: num('cPrec'), factor });
+      mostrarResultado(inf, { puntos: inf.datos.pts });
+    }
+  };
+
+  // ------------------------------------------------ POLIGONAL DE CONTROL UTM
+  M.control = {
+    titulo: 'Poligonal de control UTM', icono: 'control', color: '#00897b', grupo: 'medicion',
+    desc: 'Poligonal ligada a puntos GNSS conocidos',
+    ayuda: `<p>Poligonal <b>abierta ligada</b> en sus extremos a puntos de control con coordenadas UTM (por ejemplo, vértices GNSS o de la red geodésica):</p>
+      <ul><li><b>A → B</b>: línea de partida conocida (A = punto de orientación, B = estación inicial).</li>
+      <li><b>C → D</b>: línea de llegada conocida (C = estación final, D = orientación final).</li></ul>
+      <ol><li>Az(A→B) se calcula con coordenadas. En cada estación: Az siguiente = Az anterior + 180° + ángulo a la derecha.</li>
+      <li>El azimut calculado C→D se compara con el conocido: <b>error angular</b>, que se reparte por igual entre los ángulos.</li>
+      <li>Las distancias de terreno se reducen a la cuadrícula UTM con el <b>factor combinado</b> = k (escala) × R/(R+h).</li>
+      <li>B + ΣΔ debe llegar a C: el error lineal se compensa por Brújula o Tránsito.</li></ol>
+      <p>Normas habituales: precisión mínima 1:10 000 para control topográfico.</p>`,
+    html: () => `<div class="card"><div class="card-tit">Puntos de control conocidos (UTM zona ${G.textoZona(P().zona, P().sur)})</div>
+      <div class="grid2">${bloquePunto('kA', 'A · Orientación inicial', { nombre: 'A' })}${bloquePunto('kB', 'B · Estación inicial', { nombre: 'B' })}
+      ${bloquePunto('kC', 'C · Estación final', { nombre: 'C' })}${bloquePunto('kD', 'D · Orientación final', { nombre: 'D' })}</div>
+      ${casilla('kSinD', 'No hay punto D (sin comprobación angular)')}</div>
+      <div class="card"><div class="card-tit">Opciones</div>
+      <div class="fila">${selector('kMetodo', 'Compensación', [['brujula', 'Brújula (Bowditch)'], ['transito', 'Tránsito']])}${campo('kTolA', 'Tolerancia angular a·√n', { u: 'seg', v: '15' })}${campo('kPrec', 'Precisión mínima 1:', { v: '10000' })}</div>
+      <div class="fila">${casilla('kUtm', 'Reducir distancias de terreno a UTM (factor combinado)')}${campo('kAlt', 'Altura media del trabajo', { u: 'm', v: '0' })}</div></div>
+      <div class="card"><div class="card-tit">Registro de campo (la 1.ª estación es B y la última es C)</div>
+      ${tablaEditable('kTabla', [{ k: 'nombre', t: 'Estación', tipo: 'txt' }, { k: 'ang', t: 'Ángulo a la derecha', tipo: 'ang', ph: 'gg mm ss' }, { k: 'dist', t: 'Distancia al siguiente (m)' }], [])}</div>`,
+    ejemplo: () => {
+      const ch = [[700850.112, 2854820.405], [701120.334, 2854610.778], [702105.230, 2854155.902], [702390.775, 2854260.331]];
+      [['kA', 'GPS-1'], ['kB', 'BN-1'], ['kC', 'BN-2'], ['kD', 'GPS-2']].forEach(([p, n], i) => ponerPunto(p, { nombre: n, E: ch[i][0], N: ch[i][1] }));
+      ponerVals({ kMetodo: 'brujula', kTolA: '15', kPrec: '10000', kUtm: true, kAlt: '15', kSinD: false });
+      ponerTabla('kTabla', [['BN-1', '156 00 49', '371.283'], ['C-1', '198 24 55', '413.297'], ['C-2', '175 43 29', '310.935'], ['BN-2', '131 57 27', '']].map(([nombre, ang, dist]) => ({ nombre, ang, dist })));
+    },
+    calcular: () => {
+      const A = leerPunto('kA'), B = leerPunto('kB'), Cc = leerPunto('kC'), D = $('#kSinD').checked ? null : leerPunto('kD');
+      const est = leerTabla('kTabla').map((f, i) => ({ nombre: f.nombre || 'E' + (i + 1), angulo: G.ang(f.ang, P().angulos), dist: G.num(f.dist) }));
+      let factor = 1;
+      if ($('#kUtm').checked && isFinite(B.E) && isFinite(Cc.E)) factor = G.factorCombinado((B.E + Cc.E) / 2, (B.N + Cc.N) / 2, P().zona, P().sur, num('kAlt') || 0).fc;
+      const inf = C.poligonalControl({ A, B, C: Cc, D, estaciones: est, metodo: val('kMetodo'), tolA: num('kTolA'), precisionMin: num('kPrec'), factor });
+      mostrarResultado(inf, { puntos: inf.datos.pts.slice(1, -1) });
+    }
+  };
+
+  // ------------------------------------------------ NIVELACIÓN
+  M.nivel = {
+    titulo: 'Bancos de nivel', icono: 'nivel', color: '#6a1b9a', grupo: 'medicion',
+    desc: 'Nivelación diferencial, cierre y compensación',
+    ayuda: `<p><b>Nivelación diferencial</b> para trasladar cotas a bancos de nivel (BN).</p>
+      <ol><li>Altura de instrumento: <b>AI = cota + lectura atrás (+)</b>.</li><li>Cota del punto: <b>cota = AI − lectura adelante (−)</b>. Las lecturas <b>intermedias</b> dan cota sin cambiar de puesta.</li>
+      <li><b>Comprobación aritmética:</b> Σ(+) − Σ(−) = cota final − cota inicial.</li>
+      <li><b>Error de cierre:</b> cota final calculada − cota conocida (o − cota inicial si el circuito regresa al mismo BN).</li>
+      <li><b>Tolerancia:</b> T = c·√K, con K en km y c en mm (p. ej. 4 mm para 1.er orden, 8 mm 2.º orden, 12 mm 3.er orden; 10–20 mm en obra).</li>
+      <li>La corrección se reparte proporcional a la distancia acumulada (o al número de puestas si no hay distancias).</li></ol>`,
+    html: () => `<div class="card"><div class="card-tit">Datos generales</div>
+      <div class="fila">${campo('nZ0', 'Cota del banco inicial', { u: 'm', neg: true })}${selector('nTipo', 'Tipo de nivelación', [['ligada', 'Ligada a BN de cota conocida'], ['circuito', 'Circuito cerrado (regresa al BN)'], ['abierta', 'Abierta (sin comprobación)']])}</div>
+      <div class="fila">${campo('nZf', 'Cota conocida del BN final', { u: 'm', neg: true })}${campo('nCoef', 'Tolerancia c·√K', { u: 'mm', v: '10' })}${campo('nLong', 'Longitud total (si no hay distancias)', { u: 'km' })}</div></div>
+      <div class="card"><div class="card-tit">Registro de nivelación</div>
+      ${tablaEditable('nTabla', [{ k: 'punto', t: 'Punto', tipo: 'txt' }, { k: 'atras', t: 'Atrás (+)' }, { k: 'adelante', t: 'Adelante (−)' }, { k: 'inter', t: 'Intermedia' }, { k: 'dist', t: 'Dist. desde anterior (m)' }], [])}
+      <p class="nota">1.ª fila: BN inicial solo con lectura atrás. Puntos de liga (PL): adelante y atrás. Última fila: BN final solo con adelante.</p></div>`,
+    ejemplo: () => {
+      ponerVals({ nZ0: '100.000', nTipo: 'ligada', nZf: '101.230', nCoef: '10', nLong: '' });
+      ponerTabla('nTabla', [['BN-1', '1.523', '', '', ''], ['PL-1', '2.105', '0.987', '', '80'], ['E-1', '', '', '1.500', ''], ['PL-2', '1.876', '1.432', '', '90'], ['BN-2', '', '1.850', '', '85']]
+        .map(([punto, atras, adelante, inter, dist]) => ({ punto, atras, adelante, inter, dist })));
+    },
+    calcular: () => {
+      const filas = leerTabla('nTabla').map(f => ({ punto: f.punto, atras: G.num(f.atras), adelante: G.num(f.adelante), intermedia: G.num(f.inter), dist: G.num(f.dist) }));
+      const inf = C.nivelacion({ cotaInicial: num('nZ0'), filas, tipo: val('nTipo'), cotaFinal: num('nZf'), coefTol: num('nCoef'), distTotal: num('nLong') });
+      mostrarResultado(inf);
+    }
+  };
+
+  // ------------------------------------------------ REPLANTEO
+  let vigilaGPS = null;
+  M.replanteo = {
+    titulo: 'Replanteo', icono: 'replanteo', color: '#c62828', grupo: 'medicion',
+    desc: 'Con estación total o con GPS del celular',
+    ayuda: `<p><b>Con estación total:</b> estacione en un punto conocido, vise la referencia (vista atrás) con 0°00'00" y gire a la derecha el <b>ángulo horizontal</b> calculado; mida la <b>distancia horizontal</b>.</p>
+      <p>Ángulo = Az(estación→punto) − Az(estación→referencia). Distancia = √(ΔE² + ΔN²).</p>
+      <p><b>Con GPS:</b> la app compara su posición con el punto y le indica cuánto avanzar al Norte/Sur y Este/Oeste. El GPS del celular tiene precisión de 3–10 m: úselo para práctica y ubicación aproximada; para replanteo de obra use receptor GNSS RTK o estación total.</p>`,
+    html: () => `<div class="pestanas"><button class="pest on" data-p="et">Estación total</button><button class="pest" data-p="gps">GPS / GNSS</button></div>
+      <div data-panel="et"><div class="card"><div class="card-tit">Estación y referencia</div><div class="grid2">${bloquePunto('rE', 'Estación (instrumento)', { z: true, nombre: 'EST' })}${bloquePunto('rR', 'Referencia (vista atrás)', { nombre: 'REF' })}</div>
+        <div class="fila">${campo('rAI', 'Altura de instrumento', { u: 'm', v: '1.500' })}${campo('rHP', 'Altura de prisma', { u: 'm', v: '1.500' })}</div></div>
+        <div class="card"><div class="card-tit">Puntos a replantear</div>
+        ${tablaEditable('rTabla', [{ k: 'nombre', t: 'Punto', tipo: 'txt' }, { k: 'N', t: 'Norte (Y)' }, { k: 'E', t: 'Este (X)' }, { k: 'Z', t: 'Cota' }], [], { base: true })}</div></div>
+      <div data-panel="gps" hidden><div class="card"><div class="card-tit">Punto objetivo</div>${bloquePunto('rG', 'Objetivo', { z: true })}
+        <div class="acciones"><button class="btn pri" id="bGps">▶ Iniciar GPS</button><button class="btn sec" id="bGpsStop">■ Detener</button></div>
+        <div id="gpsPanel" class="gps-panel"><p class="nota">Pulse «Iniciar GPS» y permita el acceso a la ubicación.</p></div></div></div>`,
+    alAbrir: cont => {
+      $$('.pest', cont).forEach(b => b.onclick = () => {
+        $$('.pest', cont).forEach(x => x.classList.toggle('on', x === b));
+        $$('[data-panel]', cont).forEach(p => p.hidden = p.dataset.panel !== b.dataset.p);
+        $('#bCalcular').hidden = b.dataset.p === 'gps';
+        guardarBorrador();
+      });
+      $('#bGps').onclick = iniciarGPS; $('#bGpsStop').onclick = detenerGPS;
+    },
+    ejemplo: () => {
+      ponerPunto('rE', { nombre: 'BN-1', E: 701120.334, N: 2854610.778, Z: 12.450 });
+      ponerPunto('rR', { nombre: 'GPS-1', E: 700850.112, N: 2854820.405 });
+      ponerVals({ rAI: '1.520', rHP: '1.800' });
+      ponerTabla('rTabla', [{ nombre: 'Z-1', N: '2854560.000', E: '701180.000', Z: '12.900' }, { nombre: 'Z-2', N: '2854540.000', E: '701200.000', Z: '12.950' }, { nombre: 'Z-3', N: '2854640.000', E: '701210.000', Z: '13.100' }]);
+      ponerPunto('rG', { nombre: 'Z-1', E: 701180, N: 2854560, Z: 12.9 });
+    },
+    calcular: () => {
+      const objs = leerTabla('rTabla').map((f, i) => ({ nombre: f.nombre || 'R' + (i + 1), N: G.num(f.N), E: G.num(f.E), Z: G.num(f.Z) }));
+      objs.forEach(o => { if (isNaN(o.N) || isNaN(o.E)) throw Object.assign(new Error(`Coordenadas incompletas en ${o.nombre}`), { usuario: true }); });
+      const inf = C.replanteoET(leerPunto('rE'), leerPunto('rR'), objs, { ai: num('rAI'), hp: num('rHP') });
+      mostrarResultado(inf);
+    }
+  };
+  function iniciarGPS() {
+    if (!navigator.geolocation) { toast('Este dispositivo no tiene GPS disponible en el navegador.', 'err'); return; }
+    detenerGPS();
+    $('#gpsPanel').innerHTML = '<p class="nota">Buscando señal GPS…</p>';
+    vigilaGPS = navigator.geolocation.watchPosition(pos => {
+      const c = pos.coords;
+      const u = G.geoAUtm(c.latitude, c.longitude, P().zona, P().sur);
+      const act = { E: u.E, N: u.N, Z: c.altitude ?? NaN };
+      const obj = leerPunto('rG');
+      let h = `<div class="kv"><div><span>Mi posición</span><b>Y ${fx(u.N, 2)} · X ${fx(u.E, 2)}</b></div><div><span>Precisión del GPS</span><b>± ${fx(c.accuracy, 1)} m</b></div></div>`;
+      if (isFinite(obj.E) && isFinite(obj.N)) {
+        const r = C.replanteoGPS(act, obj);
+        h += `<div class="brujula"><svg viewBox="-60 -60 120 120"><circle r="54" fill="#f2f6fc" stroke="#1565c0"/><text y="-40" text-anchor="middle" font-size="11" font-weight="700">N</text>
+          <g transform="rotate(${r.az.toFixed(1)})"><path d="M0,-44 L-10,-14 L0,-20 L10,-14 Z" fill="#d32f2f"/><line y1="-20" y2="30" stroke="#d32f2f" stroke-width="3"/></g></svg>
+          <div><div class="dist-grande">${fx(r.d, 2)} m</div><div>Azimut ${gms(r.az, 0)}</div><div class="instr">${esc(r.instruccion)}</div></div></div>`;
+        if (r.d < Math.max(1, c.accuracy)) h += '<div class="aviso ok">✔ Está sobre el punto (dentro de la precisión del GPS)</div>';
+      }
+      $('#gpsPanel').innerHTML = h;
+    }, e => { $('#gpsPanel').innerHTML = `<div class="aviso">No se pudo obtener la posición: ${esc(e.message)}. Active la ubicación y permita el acceso.</div>`; },
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  }
+  function detenerGPS() { if (vigilaGPS != null) { navigator.geolocation.clearWatch(vigilaGPS); vigilaGPS = null; } }
+
+  // ------------------------------------------------ CONVERSIÓN
+  M.conversion = {
+    titulo: 'Conversión Geo ⇄ UTM', icono: 'conversion', color: '#0277bd', grupo: 'calculos',
+    desc: 'Geodésicas WGS84 a UTM y UTM a geodésicas',
+    ayuda: `<p>Conversión rigurosa WGS84 ⇄ UTM por la serie de Krüger (precisión &lt; 1 mm). Acepta grados decimales (25.79, −108.99) o GMS (25 47 24 N, 108°59'24" W).</p>
+      <p><b>Factor de escala k</b>: relación entre distancia en la cuadrícula UTM y en el elipsoide. <b>Convergencia</b>: ángulo entre el norte de cuadrícula y el norte geográfico.</p>
+      <p>En lote: pegue una lista <i>Nombre, Latitud, Longitud</i> o <i>Nombre, Este, Norte</i>.</p>`,
+    html: () => `<div class="card"><div class="fila">${selector('vModo', 'Conversión', [['g2u', 'Geodésicas → UTM'], ['u2g', 'UTM → Geodésicas']])}
+      ${selector('vZona', 'Zona UTM', [['auto', 'Automática / del proyecto']].concat(Array.from({ length: 60 }, (_, i) => [String(i + 1) + 'N', (i + 1) + 'N'])).concat(Array.from({ length: 60 }, (_, i) => [String(i + 1) + 'S', (i + 1) + 'S'])))}</div>
+      <div class="fila">${campo('vNom', 'Nombre', { tipo: 'txt', v: 'P1' })}${campo('vA', 'Latitud / Norte (Y)', { tipo: 'lat' })}${campo('vB', 'Longitud / Este (X)', { tipo: 'lat' })}</div>
+      <div class="card-tit" style="margin-top:12px">Conversión en lote (opcional)</div>
+      <textarea id="vLote" rows="5" placeholder="P1, 25.7900, -108.9900\nP2, 25 47 24 N, 108 59 06 W"></textarea></div>`,
+    ejemplo: () => { ponerVals({ vModo: 'g2u', vZona: 'auto', vNom: 'P1', vA: '25.7900', vB: '-108.9900', vLote: 'P1, 25.7900, -108.9900\nP2, 25.7900, -108.9850\nP3, 25 47 09.6 N, 108 59 06 W\nP4, 25.7860, -108.9900' }); },
+    calcular: () => {
+      const modo = val('vModo');
+      let zf = val('vZona') === 'auto' ? null : G.parseZona(val('vZona'));
+      const conv = (nom, a, b) => {
+        if (modo === 'g2u') {
+          const lat = G.ang(a, 'dec'), lon = G.ang(b, 'dec');
+          if (isNaN(lat) || isNaN(lon) || lat < -80 || lat > 84) throw Object.assign(new Error(`Latitud/longitud no válida en ${nom}`), { usuario: true });
+          const z = zf || (val('vZona') === 'auto' && !zLote ? { zona: G.zonaNatural(lat, lon), sur: lat < 0 } : zLote);
+          const u = G.geoAUtm(lat, lon, z.zona, z.sur);
+          return { nombre: nom, lat, lon, E: u.E, N: u.N, k: u.k, conv: u.conv, zona: G.textoZona(z.zona, z.sur) };
+        } else {
+          const E = G.num(a), N = G.num(b);
+          const z = zf || { zona: P().zona, sur: P().sur };
+          if (isNaN(E) || isNaN(N)) throw Object.assign(new Error(`Coordenadas no válidas en ${nom}`), { usuario: true });
+          const g = G.utmAGeo(E, N, z.zona, z.sur);
+          const u = G.geoAUtm(g.lat, g.lon, z.zona, z.sur);
+          return { nombre: nom, lat: g.lat, lon: g.lon, E, N, k: u.k, conv: u.conv, zona: G.textoZona(z.zona, z.sur) };
+        }
+      };
+      let zLote = null;
+      const lote = val('vLote').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const filas = [];
+      if (lote.length) {
+        lote.forEach((l, i) => {
+          const p = l.includes('\t') ? l.split('\t') : l.includes(';') ? l.split(';') : l.split(',');
+          if (p.length < 3) return;
+          const r = conv(p[0].trim() || 'P' + (i + 1), p[1].trim(), p[2].trim());
+          if (!zLote && modo === 'g2u' && !zf) zLote = G.parseZona(r.zona); // todo el lote en la zona del 1.er punto
+          filas.push(r);
+        });
+      } else {
+        filas.push(modo === 'u2g' ? conv(val('vNom') || 'P1', val('vB'), val('vA')) : conv(val('vNom') || 'P1', val('vA'), val('vB')));
+      }
+      if (!filas.length) throw Object.assign(new Error('No hay datos para convertir.'), { usuario: true });
+      const zonas = [...new Set(filas.map(f => f.zona))];
+      const pr = filas[0];
+      const inf = {
+        titulo: `Conversión ${modo === 'g2u' ? 'Geodésicas → UTM' : 'UTM → Geodésicas'} (${filas.length} punto${filas.length > 1 ? 's' : ''})`,
+        resumen: [['Zona UTM', zonas.join(', ')], ['EPSG', zonas.map(z => { const q = G.parseZona(z); return G.epsg(q.zona, q.sur); }).join(', ')],
+          [pr.nombre + ' · Latitud', `${fx(pr.lat, 8)}°  (${G.latGms(pr.lat)})`], [pr.nombre + ' · Longitud', `${fx(pr.lon, 8)}°  (${G.lonGms(pr.lon)})`],
+          [pr.nombre + ' · Norte (Y)', fx(pr.N, 4) + ' m'], [pr.nombre + ' · Este (X)', fx(pr.E, 4) + ' m'],
+          [pr.nombre + ' · Factor de escala k', pr.k.toFixed(8)], [pr.nombre + ' · Convergencia', gms(pr.conv, 2, true)]],
+        tablas: [{ titulo: 'Coordenadas', cols: ['Punto', 'Latitud', 'Longitud', 'Latitud GMS', 'Longitud GMS', 'Norte (Y)', 'Este (X)', 'Zona', 'Factor k'],
+          rows: filas.map(f => [f.nombre, fx(f.lat, 8), fx(f.lon, 8), G.latGms(f.lat), G.lonGms(f.lon), fx(f.N, 4), fx(f.E, 4), f.zona, f.k.toFixed(8)]) }],
+        avisos: zonas.length > 1 ? ['Los puntos quedaron en zonas distintas; para calcular áreas y distancias use una sola zona.'] : [],
+        geom: filas.length > 1 ? { puntos: filas.map(f => ({ nombre: f.nombre, E: f.E, N: f.N })) } : null
+      };
+      if (zonas.length === 1) { const z = G.parseZona(zonas[0]); if (z.zona !== P().zona || z.sur !== P().sur) inf.avisos.push(`La zona ${zonas[0]} es distinta de la del proyecto (${G.textoZona(P().zona, P().sur)}). Cámbiela en Proyecto antes de guardar puntos.`); }
+      mostrarResultado(inf, { puntos: filas.map(f => ({ nombre: f.nombre, E: f.E, N: f.N })) });
+    }
+  };
+
+  // ------------------------------------------------ INVERSA / DISTANCIAS
+  M.inversa = {
+    titulo: 'Distancias e inversa', icono: 'inversa', color: '#2e7d32', grupo: 'calculos',
+    desc: 'Distancia, azimut, rumbo, desnivel y pendiente',
+    ayuda: `<p><b>Problema inverso:</b> con dos puntos conocidos calcula distancia y dirección.</p>
+      <p>D = √(ΔE² + ΔN²) · Az = atan2(ΔE, ΔN) · Pendiente = ΔZ / D · 100 %.</p>
+      <p>Las coordenadas UTM dan distancias de <b>cuadrícula</b>; para compararlas con la cinta o la estación total divida entre el factor combinado (actívelo abajo).</p>
+      <p>En la pestaña <i>Serie</i> elija varios puntos para obtener cada tramo y la longitud acumulada.</p>`,
+    html: () => `<div class="pestanas"><button class="pest on" data-p="dos">Dos puntos</button><button class="pest" data-p="serie">Serie de puntos</button></div>
+      <div data-panel="dos"><div class="card"><div class="grid2">${bloquePunto('iA', 'Punto inicial', { z: true, nombre: 'P1' })}${bloquePunto('iB', 'Punto final', { z: true, nombre: 'P2' })}</div>
+      <div class="fila">${casilla('iFac', 'Mostrar distancia de terreno (factor combinado)')}${campo('iAlt', 'Altura media', { u: 'm', v: '0' })}</div></div></div>
+      <div data-panel="serie" hidden><div class="card">${tablaEditable('iTabla', [{ k: 'nombre', t: 'Punto', tipo: 'txt' }, { k: 'N', t: 'Norte (Y)' }, { k: 'E', t: 'Este (X)' }], [], { base: true })}</div></div>`,
+    alAbrir: cont => pestanas(cont),
+    ejemplo: () => {
+      ponerPunto('iA', { nombre: 'P1', E: 701538.2781, N: 2853966.4495, Z: 12.35 }); ponerPunto('iB', { nombre: 'P2', E: 702039.7463, N: 2853974.1160, Z: 14.10 });
+      ponerVals({ iFac: true, iAlt: '15' });
+      ponerTabla('iTabla', [{ nombre: 'P1', N: '2853966.4495', E: '701538.2781' }, { nombre: 'P2', N: '2853974.1160', E: '702039.7463' }, { nombre: 'P3', N: '2853530.9828', E: '702046.5290' }, { nombre: 'P4', N: '2853523.3171', E: '701545.0439' }]);
+    },
+    calcular: () => {
+      if (pestanaActiva() === 'serie') {
+        const pts = leerTabla('iTabla').map((f, i) => ({ nombre: f.nombre || 'P' + (i + 1), N: G.num(f.N), E: G.num(f.E) }));
+        mostrarResultado(C.distanciasSerie(pts)); return;
+      }
+      const a = leerPunto('iA'), b = leerPunto('iB');
+      let fc = null;
+      if ($('#iFac').checked && isFinite(a.E)) fc = G.factorCombinado((a.E + b.E) / 2, (a.N + b.N) / 2, P().zona, P().sur, num('iAlt') || 0).fc;
+      mostrarResultado(C.inversa(a, b, { fc }));
+    }
+  };
+
+  // ------------------------------------------------ CURVA HORIZONTAL
+  M.curva = {
+    titulo: 'Curva horizontal', icono: 'curva', color: '#ef6c00', grupo: 'calculos',
+    desc: 'Elementos, deflexiones y coordenadas',
+    ayuda: `<p><b>Curva circular simple</b> (criterio SCT: grado de curvatura por arco de 20 m, <b>Gc = 1145.92 / R</b>).</p>
+      <ul><li>ST = R·tan(Δ/2) · LC = π·R·Δ/180 · CL = 2R·sen(Δ/2)</li><li>E = R·(sec(Δ/2) − 1) · M = R·(1 − cos(Δ/2))</li>
+      <li>PC = PI − ST · PT = PC + LC</li><li>Deflexión de cada estación = arco · 90 / (π·R) (= mitad del ángulo central).</li></ul>
+      <p><b>Replanteo:</b> estacione en el PC, vise el PI con 0°00'00", gire la deflexión acumulada y mida la cuerda desde el PC (o cuerdas parciales encadenando).</p>
+      <p>Si captura coordenadas del PI y el azimut de la tangente de entrada, también obtendrá coordenadas de cada estación para replanteo con GPS.</p>`,
+    html: () => `<div class="card"><div class="card-tit">Elementos de la curva</div>
+      <div class="fila">${campo('uKm', 'Cadenamiento del PI', { tipo: 'km', ph: '1+234.567' })}${campo('uDelta', 'Deflexión Δ', { tipo: 'ang' })}${selector('uSent', 'Sentido', [['D', 'Derecha'], ['I', 'Izquierda']])}</div>
+      <div class="fila">${selector('uModo', 'Definir por', [['R', 'Radio'], ['G', 'Grado de curvatura Gc']])}${campo('uR', 'Radio R', { u: 'm' })}${campo('uG', 'Gc (arco 20 m)', { tipo: 'ang' })}${campo('uInt', 'Intervalo de estaciones', { u: 'm', v: '20' })}</div></div>
+      <div class="card"><div class="card-tit">Coordenadas (opcional)</div>${bloquePunto('uPI', 'PI', { nombre: 'PI' })}
+      <div class="fila">${campo('uAz', 'Azimut de la tangente de entrada', { tipo: 'ang' })}</div></div>`,
+    ejemplo: () => {
+      ponerVals({ uKm: '2+345.678', uDelta: '38 24 30', uSent: 'D', uModo: 'G', uR: '', uG: '5 00 00', uInt: '20', uAz: '62 15 00' });
+      ponerPunto('uPI', { nombre: 'PI-3', E: 701980.500, N: 2854210.250 });
+    },
+    calcular: () => {
+      const pi = leerPunto('uPI');
+      const inf = C.curvaHorizontal({ kmPI: G.parseKm(val('uKm')), delta: ang('uDelta'), sentido: val('uSent'), modo: val('uModo'), R: num('uR'), G: ang('uG'), intervalo: num('uInt'),
+        piE: pi.E, piN: pi.N, azEntrada: val('uAz').trim() ? ang('uAz') : NaN });
+      mostrarResultado(inf, { puntos: inf.datos.pts && inf.datos.pts.length ? [inf.datos.PC, inf.datos.PT, inf.datos.CC, ...inf.datos.pts.slice(1, -1)].map(p => ({ ...p, nombre: p.nombre === 'Centro' ? 'CC' : p.nombre })) : null });
+    }
+  };
+
+  // ------------------------------------------------ OFFSET
+  M.offset = {
+    titulo: 'Offset / desplazamiento', icono: 'offset', color: '#5d4037', grupo: 'calculos',
+    desc: 'Cadenamiento y desplazamiento respecto a un eje',
+    ayuda: `<p>Trabaja sobre una línea de referencia <b>A → B</b> (eje de camino, lindero, paño de construcción).</p>
+      <ul><li><b>Punto → cadenamiento:</b> proyecta cada punto sobre el eje: distancia sobre el eje t = (P−A)·u y desplazamiento perpendicular o = (P−A)×u (+ derecha, − izquierda, mirando de A hacia B).</li>
+      <li><b>Cadenamiento → coordenadas:</b> P = A + t·u + o·n.</li>
+      <li><b>Secciones:</b> genera puntos del eje y paralelas cada cierto intervalo (p. ej. orillas de corona a ±5 m) listos para replanteo.</li></ul>`,
+    html: () => `<div class="card"><div class="card-tit">Línea de referencia</div><div class="grid2">${bloquePunto('oA', 'A (inicio)', { nombre: 'A' })}${bloquePunto('oB', 'B (fin)', { nombre: 'B' })}</div>
+      <div class="fila">${campo('oKmA', 'Cadenamiento de A', { tipo: 'km', v: '0+000' })}</div></div>
+      <div class="pestanas"><button class="pest on" data-p="p2k">Punto → cadenamiento</button><button class="pest" data-p="k2p">Cadenamiento → coordenadas</button><button class="pest" data-p="sec">Secciones</button></div>
+      <div data-panel="p2k"><div class="card">${tablaEditable('oTablaP', [{ k: 'nombre', t: 'Punto', tipo: 'txt' }, { k: 'N', t: 'Norte (Y)' }, { k: 'E', t: 'Este (X)' }], [], { base: true })}</div></div>
+      <div data-panel="k2p" hidden><div class="card">${tablaEditable('oTablaK', [{ k: 'nombre', t: 'Nombre', tipo: 'txt' }, { k: 'km', t: 'Cadenamiento', tipo: 'txt', ph: '0+020' }, { k: 'off', t: 'Desplaz. (+der / −izq)', tipo: 'txt' }], [])}</div></div>
+      <div data-panel="sec" hidden><div class="card"><div class="fila">${campo('oInt', 'Intervalo', { u: 'm', v: '20' })}${campo('oOffs', 'Desplazamientos (separados por coma)', { tipo: 'txt', v: '-5, 0, 5' })}</div></div></div>`,
+    alAbrir: cont => pestanas(cont),
+    ejemplo: () => {
+      ponerPunto('oA', { nombre: 'PC-1', E: 701200.000, N: 2854500.000 }); ponerPunto('oB', { nombre: 'PI-1', E: 701350.000, N: 2854600.000 });
+      ponerVals({ oKmA: '1+000', oInt: '20', oOffs: '-6, 0, 6' });
+      ponerTabla('oTablaP', [{ nombre: 'Poste', N: '2854548.300', E: '701260.100' }, { nombre: 'Árbol', N: '2854590.700', E: '701318.900' }]);
+      ponerTabla('oTablaK', [{ nombre: 'Alc-1', km: '1+045.500', off: '-7.5' }, { nombre: 'Alc-2', km: '1+045.500', off: '7.5' }]);
+    },
+    calcular: () => {
+      const A = leerPunto('oA'), B = leerPunto('oB'), kA = G.parseKm(val('oKmA')) || 0;
+      const p = pestanaActiva();
+      let inf;
+      if (p === 'p2k') inf = C.offsetDePuntos(A, B, leerTabla('oTablaP').map((f, i) => ({ nombre: f.nombre || 'P' + (i + 1), N: G.num(f.N), E: G.num(f.E) })), kA);
+      else if (p === 'k2p') inf = C.coordsDeOffset(A, B, leerTabla('oTablaK').map(f => ({ nombre: f.nombre, km: G.parseKm(f.km), off: G.num(f.off) })), kA);
+      else inf = C.seccionesPorIntervalo(A, B, kA, num('oInt'), val('oOffs').split(/[,;\s]+/).map(G.num).filter(x => !isNaN(x)));
+      mostrarResultado(inf, { puntos: inf.datos.pts || null });
+    }
+  };
+
+  // ------------------------------------------------ TALUDES
+  M.talud = {
+    titulo: 'Cálculo de taludes', icono: 'talud', color: '#795548', grupo: 'calculos',
+    desc: 'Chaflanes de corte y terraplén, áreas',
+    ayuda: `<p>Sección transversal con corona horizontal de ancho 2b y taludes <b>H:V</b> (p. ej. 1.5:1 = 1.5 m horizontales por 1 m vertical).</p>
+      <ul><li>Si la rasante está arriba del terreno → <b>terraplén</b>; abajo → <b>corte</b>.</li>
+      <li>Terreno con pendiente transversal p (+ sube alejándose del eje).</li>
+      <li>Distancia del eje al chaflán (ceros): terraplén x = (zR − zT + b/k) / (p + 1/k) ; corte x = (zT − zR + b/k) / (1/k − p).</li></ul>
+      <p><b>En campo:</b> clave la estaca de chaflán a la distancia x del eje y anote C (corte) o T (terraplén) con la altura del talud.</p>`,
+    html: () => `<div class="card"><div class="fila">${campo('tZT', 'Cota del terreno en el eje', { u: 'm', neg: true })}${campo('tZR', 'Cota de rasante (corona)', { u: 'm', neg: true })}${campo('tB', 'Semiancho de corona b', { u: 'm' })}</div>
+      <div class="fila">${campo('tKc', 'Talud de corte H:1', { v: '1' })}${campo('tKt', 'Talud de terraplén H:1', { v: '1.5' })}</div>
+      <div class="fila">${campo('tPi', 'Pendiente del terreno lado izq.', { u: '%', neg: true, v: '0' })}${campo('tPd', 'Pendiente del terreno lado der.', { u: '%', neg: true, v: '0' })}</div></div>`,
+    ejemplo: () => ponerVals({ tZT: '48.350', tZR: '50.200', tB: '5.50', tKc: '1', tKt: '1.5', tPi: '8', tPd: '-6' }),
+    calcular: () => mostrarResultado(C.taludes({ cotaTerreno: num('tZT'), cotaRasante: num('tZR'), semiancho: num('tB'), taludCorte: num('tKc'), taludTerraplen: num('tKt'), pendIzq: num('tPi') || 0, pendDer: num('tPd') || 0 }))
+  };
+
+  // ------------------------------------------------ POLÍGONO
+  M.poligono = {
+    titulo: 'Cálculo de polígonos', icono: 'area', color: '#1565c0', grupo: 'calculos',
+    desc: 'Superficie, perímetro y cuadro de construcción',
+    ayuda: `<p>Superficie por coordenadas (fórmula de Gauss): <b>A = ½ |Σ (Xᵢ·Yᵢ₊₁ − Xᵢ₊₁·Yᵢ)|</b>.</p>
+      <p>Genera el <b>cuadro de construcción</b> (EST, PV, rumbo, distancia, coordenadas) y el plano. Si los lados se cruzan, revise el orden de los vértices.</p>
+      <p>La superficie se calcula en la cuadrícula UTM; para superficie de terreno divida entre el factor combinado al cuadrado.</p>`,
+    html: () => `<div class="card"><div class="card-tit">Vértices en orden</div>${tablaEditable('pTabla', [{ k: 'nombre', t: 'Vértice', tipo: 'txt' }, { k: 'N', t: 'Norte (Y)' }, { k: 'E', t: 'Este (X)' }], [], { base: true })}</div>`,
+    ejemplo: () => ponerTabla('pTabla', [{ nombre: 'P1', N: '2853966.4495', E: '701538.2781' }, { nombre: 'P2', N: '2853974.1160', E: '702039.7463' }, { nombre: 'P3', N: '2853530.9828', E: '702046.5290' }, { nombre: 'P4', N: '2853523.3171', E: '701545.0439' }]),
+    calcular: () => {
+      const pts = leerTabla('pTabla').map((f, i) => ({ nombre: f.nombre || 'V' + (i + 1), N: G.num(f.N), E: G.num(f.E) }));
+      pts.forEach(p => { if (isNaN(p.N) || isNaN(p.E)) throw Object.assign(new Error(`Coordenadas incompletas en ${p.nombre}`), { usuario: true }); });
+      mostrarResultado(C.poligono(pts), { puntos: pts });
+    }
+  };
+
+  // ------------------------------------------------ FACTOR DE ESCALA
+  M.factor = {
+    titulo: 'Factor de escala UTM', icono: 'escala', color: '#455a64', grupo: 'calculos',
+    desc: 'Factor combinado terreno ⇄ cuadrícula',
+    ayuda: `<p><b>Factor de escala k</b> (proyección UTM, k₀ = 0.9996 en el meridiano central) × <b>factor de elevación</b> R/(R+h) = <b>factor combinado</b>.</p>
+      <p>Distancia UTM = distancia de terreno × FC. Distancia de terreno = distancia UTM ÷ FC.</p>
+      <p>h es la altura elipsoidal; en México puede aproximarse con la altitud + ondulación del geoide (≈ −10 a −30 m).</p>`,
+    html: () => `<div class="card">${bloquePunto('fP', 'Punto del trabajo', { nombre: 'P' })}
+      <div class="fila">${campo('fH', 'Altura (elipsoidal aprox.)', { u: 'm', v: '0', neg: true })}${campo('fD', 'Distancia a convertir', { u: 'm' })}${selector('fDir', 'La distancia es de', [['t', 'Terreno → obtener UTM'], ['u', 'UTM → obtener terreno']])}</div></div>`,
+    ejemplo: () => { ponerPunto('fP', { nombre: 'BN-1', E: 701120.334, N: 2854610.778 }); ponerVals({ fH: '15', fD: '1000', fDir: 't' }); },
+    calcular: () => {
+      const p = leerPunto('fP');
+      if (isNaN(p.E) || isNaN(p.N)) throw Object.assign(new Error('Capture las coordenadas del punto.'), { usuario: true });
+      const f = G.factorCombinado(p.E, p.N, P().zona, P().sur, num('fH') || 0);
+      const conv = G.geoAUtm(f.lat, f.lon, P().zona, P().sur).conv;
+      const d = num('fD');
+      const res = [['Zona', G.textoZona(P().zona, P().sur)], ['Latitud', G.latGms(f.lat)], ['Longitud', G.lonGms(f.lon)],
+        ['Factor de escala k', f.k.toFixed(8)], ['Factor de elevación', f.fe.toFixed(8)], ['Factor combinado FC', f.fc.toFixed(8)],
+        ['Diferencia por km', fx((f.fc - 1) * 1000, 3) + ' m/km  (' + fx((f.fc - 1) * 1e6, 1) + ' ppm)'], ['Convergencia de meridianos', gms(conv, 2, true)]];
+      if (!isNaN(d)) res.push(val('fDir') === 't' ? ['Distancia UTM', fx(d * f.fc, 4) + ' m'] : ['Distancia de terreno', fx(d / f.fc, 4) + ' m']);
+      mostrarResultado({ titulo: `Factor de escala en ${p.nombre}`, resumen: res, tablas: [], avisos: [] });
+    }
+  };
+
+  // =====================================================================
+  // VISTAS PRINCIPALES
+  // =====================================================================
+  function pestanas(cont) {
+    $$('.pest', cont).forEach(b => b.onclick = () => {
+      $$('.pest', cont).forEach(x => x.classList.toggle('on', x === b));
+      $$('[data-panel]', cont).forEach(p => p.hidden = p.dataset.panel !== b.dataset.p);
+      guardarBorrador();
+    });
+  }
+  const pestanaActiva = () => { const b = $('.pest.on'); return b ? b.dataset.p : null; };
+  function ponerVals(o) {
+    Object.entries(o).forEach(([k, v]) => { const el = document.getElementById(k); if (!el) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; });
+  }
+
+  function encabezado(titulo, atras) {
+    $('#tituloBarra').innerHTML = atras ? `<button class="icono-btn" id="bAtras" aria-label="Atrás">${icono('atras')}</button><span>${esc(titulo)}</span>`
+      : `<span class="marca">GEO-UTM PRO <small>Campo</small></span>`;
+    $('#subBarra').textContent = `${P().nombre} · UTM ${G.textoZona(P().zona, P().sur)}`;
+    if (atras) $('#bAtras').onclick = () => history.back();
+  }
+  function marcarTab(t) { $$('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); }
+  function actualizarInsignia() { const b = $('.tabbar [data-tab="reporte"] .insignia'); if (b) { b.textContent = P().trabajos.length || ''; b.hidden = !P().trabajos.length; } }
+
+  function vistaMosaicos(grupo) {
+    const titulos = { medicion: 'Medición y campo', calculos: 'Herramientas de cálculo (COGO)' };
+    encabezado(); marcarTab(grupo); modActual = null;
+    const mods = Object.entries(M).filter(([, m]) => m.grupo === grupo);
+    $('#vista').innerHTML = `<div class="seccion-tit">${titulos[grupo]}</div><div class="mosaicos">${mods.map(([id, m]) =>
+      `<a class="mosaico" href="#/m/${id}"><span class="circulo" style="background:${m.color}">${icono(m.icono)}</span><b>${esc(m.titulo)}</b><small>${esc(m.desc)}</small></a>`).join('')}</div>`;
+  }
+
+  function vistaModulo(id) {
+    const m = M[id]; if (!m) { location.hash = '#/calculos'; return; }
+    detenerGPS();
+    modActual = id; marcarTab(m.grupo);
+    encabezado(m.titulo, true);
+    const cont = $('#vista');
+    cont.innerHTML = `<div class="modulo"><div class="col-form">
+      <div class="barra-mod"><button class="btn sec" id="bEjemplo">Cargar ejemplo</button><button class="btn sec" id="bAyuda">${icono('ayuda')} Cómo se calcula</button><button class="btn sec" id="bLimpiarMod">Limpiar</button></div>
+      <div class="ayuda card" id="cajaAyuda" hidden>${m.ayuda}</div>
+      ${m.html()}
+      <div class="calc-fija"><button class="btn pri grande" id="bCalcular">Calcular</button></div></div>
+      <div class="col-res" id="resultado"><div class="vacio">${icono(m.icono, 'grande')}<p>Capture los datos y pulse <b>Calcular</b>.<br>¿Primera vez? Pulse <b>Cargar ejemplo</b>.</p></div></div></div>`;
+    llenarSelectoresPuntos(cont);
+    activarTabla(cont);
+    if (m.alAbrir) m.alAbrir(cont);
+    if (restaurarBorrador(id)) {
+      const b = P().borradores[id];
+      // restaurar pestaña activa
+      if (b.__pest) { const pb = $(`.pest[data-p="${b.__pest}"]`, cont); if (pb) pb.click(); }
+    }
+    actualizarEcos(cont);
+    cont.oninput = e => { if (e.target.dataset.tipo === 'ang' || e.target.dataset.eco !== undefined) actualizarEcos(cont); guardarBorrador(); };
+    cont.onchange = () => guardarBorrador();
+    $('#bAyuda').onclick = () => { $('#cajaAyuda').hidden = !$('#cajaAyuda').hidden; };
+    $('#bEjemplo').onclick = () => { m.ejemplo(); actualizarEcos(cont); guardarBorrador(); toast('Ejemplo de capacitación cargado'); };
+    $('#bLimpiarMod').onclick = async () => { if (await confirmar('¿Borrar los datos capturados en este módulo?')) { delete P().borradores[id]; guardarDB(); vistaModulo(id); } };
+    $('#bCalcular').onclick = () => {
+      try { m.calcular(); }
+      catch (e) {
+        if (e.usuario) toast(e.message, 'err');
+        else { console.error(e); toast('Revise los datos: ' + e.message, 'err'); }
+      }
+    };
+  }
+
+  // ------------------------------------------------ PROYECTO
+  function vistaProyecto() {
+    encabezado(); marcarTab('proyecto'); modActual = null; detenerGPS();
+    const p = P();
+    const lista = Object.values(db.proyectos);
+    $('#vista').innerHTML = `<div class="seccion-tit">Proyecto actual</div>
+      <div class="card"><div class="fila">${campo('jNom', 'Nombre del proyecto', { tipo: 'txt', v: p.nombre })}${campo('jCli', 'Cliente / obra', { tipo: 'txt', v: p.cliente })}</div>
+      <div class="fila">${campo('jUbi', 'Ubicación', { tipo: 'txt', v: p.ubicacion })}${campo('jEmp', 'Empresa', { tipo: 'txt', v: p.empresa })}</div>
+      <div class="fila">${campo('jOpe', 'Topógrafo responsable', { tipo: 'txt', v: p.operador })}${campo('jEq', 'Equipo (estación / GNSS / nivel)', { tipo: 'txt', v: p.equipo })}</div>
+      <div class="fila">${selector('jZona', 'Zona UTM del proyecto', Array.from({ length: 60 }, (_, i) => [String(i + 1), String(i + 1)]))}${selector('jHem', 'Hemisferio', [['N', 'Norte'], ['S', 'Sur']])}
+      ${selector('jAng', 'Ángulos capturados sin símbolos', [['dms', 'gg.mmss (calculadora / colector)'], ['dec', 'Grados decimales']])}</div>
+      <p class="nota">México: zonas 11 (Baja California) a 16 (Quintana Roo). Sinaloa/Sonora = 12 · Jalisco/Edo. Méx./CDMX = 13 · Veracruz/Oaxaca = 14 y 15. Datum WGS84 ≈ ITRF2008 (INEGI).</p>
+      <div class="acciones"><button class="btn sec" id="jZonaGps">${icono('gps')} Detectar zona con el GPS</button></div></div>
+      <div class="seccion-tit">Mis proyectos</div>
+      <div class="card"><div class="lista-proy">${lista.map(x => `<div class="proy ${x.id === p.id ? 'on' : ''}"><div><b>${esc(x.nombre)}</b><small>${x.puntos.length} puntos · ${x.trabajos.length} trabajos · ${esc(x.creado)}</small></div>
+        <div>${x.id === p.id ? '<span class="chip">Abierto</span>' : `<button class="btn sec mini-btn" data-abrir="${x.id}">Abrir</button><button class="btn sec mini-btn peligro" data-borrar="${x.id}">Eliminar</button>`}</div></div>`).join('')}</div>
+      <div class="acciones"><button class="btn pri" id="jNuevo">＋ Nuevo proyecto</button><button class="btn sec" id="jExp">Respaldo (.json)</button><label class="btn sec">Abrir respaldo<input type="file" id="jImp" accept=".json,application/json" hidden></label></div>
+      <p class="nota">Use el respaldo .json para pasar un proyecto del celular a la PC (o a otro topógrafo) y viceversa.</p></div>
+      <div class="seccion-tit">Instalar la app</div>
+      <div class="card"><p>Funciona <b>sin internet</b> una vez abierta. Para tenerla como aplicación:</p>
+      <ul><li><b>Android (Chrome):</b> menú ⋮ → <i>Instalar aplicación</i> o <i>Agregar a pantalla principal</i>.</li>
+      <li><b>iPhone (Safari):</b> botón Compartir → <i>Agregar a inicio</i>.</li><li><b>PC (Chrome / Edge):</b> ícono de instalar en la barra de direcciones.</li></ul>
+      <div class="acciones"><button class="btn pri" id="jInstalar" ${window.__promptInstalar ? '' : 'hidden'}>Instalar ahora</button></div>
+      <p class="nota">GEO-UTM PRO Campo · Cálculos topográficos para capacitación y trabajo de campo. Verifique los resultados críticos con un segundo método.</p></div>`;
+    $('#jZona').value = String(p.zona); $('#jHem').value = p.sur ? 'S' : 'N'; $('#jAng').value = p.angulos;
+    $('#vista').oninput = $('#vista').onchange = e => {
+      if (e.target.id === 'jImp') return;
+      p.nombre = val('jNom') || 'Proyecto'; p.cliente = val('jCli'); p.ubicacion = val('jUbi'); p.empresa = val('jEmp'); p.operador = val('jOpe'); p.equipo = val('jEq');
+      p.zona = +val('jZona'); p.sur = val('jHem') === 'S'; p.angulos = val('jAng');
+      guardarDB(); $('#subBarra').textContent = `${p.nombre} · UTM ${G.textoZona(p.zona, p.sur)}`;
+    };
+    $('#jZonaGps').onclick = () => {
+      if (!navigator.geolocation) return toast('GPS no disponible', 'err');
+      toast('Obteniendo posición…');
+      navigator.geolocation.getCurrentPosition(pos => {
+        const z = G.zonaNatural(pos.coords.latitude, pos.coords.longitude);
+        $('#jZona').value = String(z); $('#jHem').value = pos.coords.latitude < 0 ? 'S' : 'N';
+        $('#vista').onchange({ target: {} }); toast(`Zona detectada: ${z}${pos.coords.latitude < 0 ? 'S' : 'N'}`);
+      }, e => toast('No se obtuvo la posición: ' + e.message, 'err'), { enableHighAccuracy: true, timeout: 20000 });
+    };
+    $('#vista').onclick = async e => {
+      const a = e.target.closest('[data-abrir]'), b = e.target.closest('[data-borrar]');
+      if (a) { db.actual = a.dataset.abrir; guardarDB(); vistaProyecto(); actualizarInsignia(); }
+      if (b && await confirmar('¿Eliminar este proyecto con todos sus puntos y trabajos?')) { delete db.proyectos[b.dataset.borrar]; guardarDB(); vistaProyecto(); }
+    };
+    $('#jNuevo').onclick = () => {
+      const z = P().zona, s = P().sur;
+      const np = nuevoProyecto('Proyecto ' + (Object.keys(db.proyectos).length));
+      np.zona = z; np.sur = s; guardarDB(); vistaProyecto(); actualizarInsignia(); toast('Proyecto creado');
+    };
+    $('#jExp').onclick = () => X.guardar(nombreArchivo(p.nombre) + '_respaldo.json', new Blob([JSON.stringify({ app: 'GEO-UTM PRO Campo', version: 1, proyecto: p }, null, 1)], { type: 'application/json' }));
+    $('#jImp').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const d = JSON.parse(await f.text());
+        const pr = d.proyecto || d;
+        if (!pr.puntos || !pr.trabajos) throw new Error('El archivo no es un respaldo de GEO-UTM PRO Campo.');
+        pr.id = uid(); pr.borradores = pr.borradores || {};
+        db.proyectos[pr.id] = pr; db.actual = pr.id; guardarDB(); vistaProyecto(); actualizarInsignia(); toast('Proyecto importado ✔');
+      } catch (er) { toast('No se pudo abrir: ' + er.message, 'err'); }
+    };
+    if ($('#jInstalar')) $('#jInstalar').onclick = async () => { const pr = window.__promptInstalar; if (pr) { pr.prompt(); window.__promptInstalar = null; } };
+  }
+
+  // ------------------------------------------------ PUNTOS
+  function vistaPuntos() {
+    encabezado(); marcarTab('puntos'); modActual = null; detenerGPS();
+    const p = P();
+    $('#vista').innerHTML = `<div class="seccion-tit">Base de puntos <span class="chip">${p.puntos.length}</span></div>
+      <div class="card"><div class="fila">${campo('ptNom', 'Nombre', { tipo: 'txt' })}${campo('ptN', 'Norte (Y)', { u: 'm' })}${campo('ptE', 'Este (X)', { u: 'm' })}${campo('ptZ', 'Cota (Z)', { u: 'm', neg: true })}${campo('ptCod', 'Código', { tipo: 'txt', ph: 'BN, VERT, POSTE…' })}</div>
+      <div class="acciones"><button class="btn pri" id="ptAgregar">Guardar punto</button><button class="btn sec" id="ptGps">${icono('gps')} Tomar con GPS</button><button class="btn sec" id="ptLimpiar">Limpiar</button></div>
+      <p class="nota" id="ptInfo">Toque un punto de la lista para editarlo.</p></div>
+      <div class="card"><div class="fila"><input id="ptBuscar" placeholder="Buscar punto o código…" class="buscador"></div>
+      <div class="scroll alto"><table class="res sel" id="ptLista"><thead><tr><th>Punto</th><th>Norte (Y)</th><th>Este (X)</th><th>Cota</th><th>Código</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="acciones"><label class="btn sec">Importar CSV/TXT<input type="file" id="ptImp" accept=".csv,.txt" hidden></label>
+      <button class="btn sec" id="ptCsv">CSV</button><button class="btn sec" id="ptXls">Excel</button><button class="btn sec" id="ptDxf">DXF</button><button class="btn sec" id="ptKmz">KMZ</button>
+      <button class="btn sec peligro" id="ptBorrarTodo">Vaciar</button></div>
+      <p class="nota">CSV aceptado: <i>Nombre, Norte, Este, Cota, Código</i> o con encabezado (Punto/Y/X/Z, Latitud/Longitud). Separador coma, punto y coma o tabulador.</p></div>`;
+    let editando = -1;
+    const pinta = () => {
+      const q = val('ptBuscar').toLowerCase();
+      $('#ptLista tbody').innerHTML = p.puntos.map((x, i) => ({ x, i })).filter(({ x }) => !q || x.nombre.toLowerCase().includes(q) || (x.codigo || '').toLowerCase().includes(q))
+        .map(({ x, i }) => `<tr data-i="${i}" class="${i === editando ? 'on' : ''}"><td><b>${esc(x.nombre)}</b></td><td>${fx(x.N)}</td><td>${fx(x.E)}</td><td>${x.Z == null ? '' : fx(x.Z)}</td><td>${esc(x.codigo || '')}</td><td><button class="mini borrar" data-b="${i}">✕</button></td></tr>`).join('')
+        || '<tr><td colspan="6" class="vacio-td">Sin puntos. Agréguelos, impórtelos o guárdelos desde los cálculos.</td></tr>';
+      $('.seccion-tit .chip').textContent = p.puntos.length;
+    };
+    const limpiarForm = () => { editando = -1; ['ptNom', 'ptN', 'ptE', 'ptZ', 'ptCod'].forEach(i => $('#' + i).value = ''); $('#ptAgregar').textContent = 'Guardar punto'; $('#ptInfo').textContent = 'Toque un punto de la lista para editarlo.'; pinta(); };
+    pinta();
+    $('#ptBuscar').oninput = pinta;
+    $('#ptLista').onclick = async e => {
+      const b = e.target.closest('[data-b]');
+      if (b) { e.stopPropagation(); if (await confirmar(`¿Eliminar el punto ${p.puntos[+b.dataset.b].nombre}?`)) { p.puntos.splice(+b.dataset.b, 1); guardarDB(); limpiarForm(); } return; }
+      const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+      editando = +tr.dataset.i; const x = p.puntos[editando];
+      ponerVals({ ptNom: x.nombre, ptN: x.N, ptE: x.E, ptZ: x.Z ?? '', ptCod: x.codigo || '' });
+      $('#ptAgregar').textContent = 'Actualizar punto'; $('#ptInfo').textContent = `Editando ${x.nombre}`; pinta();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    $('#ptAgregar').onclick = () => {
+      const x = { nombre: val('ptNom').trim(), N: num('ptN'), E: num('ptE'), Z: val('ptZ').trim() ? num('ptZ') : null, codigo: val('ptCod').trim() };
+      if (!x.nombre || isNaN(x.N) || isNaN(x.E)) return toast('Capture nombre, Norte y Este.', 'err');
+      const dup = p.puntos.findIndex(q => q.nombre === x.nombre);
+      if (editando >= 0) p.puntos[editando] = x;
+      else if (dup >= 0) { p.puntos[dup] = x; toast('Ya existía: se actualizó ' + x.nombre); }
+      else p.puntos.push(x);
+      guardarDB(); limpiarForm(); toast('Punto guardado ✔');
+      const m = x.nombre.match(/^(.*?)(\d+)$/); if (m) $('#ptNom').value = m[1] + (+m[2] + 1);
+    };
+    $('#ptLimpiar').onclick = limpiarForm;
+    $('#ptGps').onclick = () => {
+      if (!navigator.geolocation) return toast('GPS no disponible', 'err');
+      $('#ptInfo').textContent = 'Obteniendo posición GPS (espere a que mejore la precisión)…';
+      navigator.geolocation.getCurrentPosition(pos => {
+        const c = pos.coords, u = G.geoAUtm(c.latitude, c.longitude, p.zona, p.sur);
+        ponerVals({ ptN: u.N.toFixed(3), ptE: u.E.toFixed(3), ptZ: c.altitude != null ? c.altitude.toFixed(2) : '', ptCod: 'GPS' });
+        if (!val('ptNom')) $('#ptNom').value = 'GPS' + (p.puntos.length + 1);
+        $('#ptInfo').textContent = `Posición GPS ± ${c.accuracy.toFixed(1)} m (${G.latGms(c.latitude)}, ${G.lonGms(c.longitude)}). Revise y pulse Guardar.`;
+      }, e => { $('#ptInfo').textContent = 'No se obtuvo la posición: ' + e.message; }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+    };
+    $('#ptImp').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = importarCsv(await f.text());
+      e.target.value = '';
+      if (!r.length) return toast('No se encontraron puntos válidos en el archivo.', 'err');
+      agregarPuntos(r); pinta();
+    };
+    const tablaPts = () => ({ cols: ['Punto', 'Norte (Y)', 'Este (X)', 'Cota (Z)', 'Código', 'Latitud', 'Longitud'],
+      rows: p.puntos.map(x => { const g = utmValido(x) ? G.utmAGeo(x.E, x.N, p.zona, p.sur) : null; return [x.nombre, fx(x.N, 4), fx(x.E, 4), x.Z == null ? '' : fx(x.Z, 4), x.codigo || '', g ? fx(g.lat, 8) : '', g ? fx(g.lon, 8) : '']; }) });
+    const hayPts = () => p.puntos.length ? true : (toast('No hay puntos.', 'err'), false);
+    $('#ptCsv').onclick = () => { if (hayPts()) { const t = tablaPts(); X.guardar(nombreArchivo(p.nombre) + '_puntos.csv', X.csv(t.cols, t.rows)); } };
+    $('#ptXls').onclick = () => { if (hayPts()) X.guardar(nombreArchivo(p.nombre) + '_puntos.xlsx', X.xlsx([{ nombre: 'Puntos', bloques: [{ titulo: `${p.nombre} · UTM ${G.textoZona(p.zona, p.sur)} WGS84`, ...tablaPts() }] }])); };
+    $('#ptDxf').onclick = () => { if (hayPts()) X.guardar(nombreArchivo(p.nombre) + '_puntos.dxf', X.dxf([{ nombre: 'PUNTOS', color: 1, puntos: p.puntos }])); };
+    $('#ptKmz').onclick = () => {
+      if (!hayPts()) return;
+      const v = p.puntos.filter(utmValido);
+      if (!v.length) return toast('Ningún punto tiene coordenadas UTM válidas.', 'err');
+      X.guardar(nombreArchivo(p.nombre) + '_puntos.kmz', X.kmz(p.nombre, [{ nombre: 'Puntos', puntos: v.map(x => ({ ...aGeo(x), desc: `Y ${fx(x.N)} X ${fx(x.E)}${x.Z != null ? ' Z ' + fx(x.Z) : ''} ${x.codigo || ''}` })) }]));
+    };
+    $('#ptBorrarTodo').onclick = async () => { if (p.puntos.length && await confirmar(`¿Eliminar los ${p.puntos.length} puntos del proyecto?`)) { p.puntos = []; guardarDB(); limpiarForm(); } };
+  }
+  function importarCsv(txt) {
+    const lineas = txt.split(/\r?\n/).filter(l => l.trim());
+    if (!lineas.length) return [];
+    let cab = X.dividirCsv(lineas[0]).map(s => s.toLowerCase());
+    const esNum = s => !isNaN(G.num(s)) || !isNaN(G.ang(s, 'dec'));
+    let idx = null, geo = false;
+    if (!cab.slice(1).some(esNum)) {
+      const f = (...k) => cab.findIndex(c => k.some(x => x.length === 1 ? (c === x || /^[a-z]\s*[(\[]/.test(c) && c[0] === x) : c.startsWith(x)));
+      const iLat = f('lat'), iLon = f('lon', 'lng');
+      idx = { nom: f('punto', 'nombre', 'vert', 'name', 'id', 'pt', 'clave'), N: f('norte', 'y', 'north'), E: f('este', 'x', 'east'), Z: f('cota', 'z', 'elev', 'alt'), cod: f('cod', 'desc') };
+      if (iLat >= 0 && iLon >= 0 && (idx.N < 0 || idx.E < 0)) { geo = true; idx.N = iLat; idx.E = iLon; }
+      lineas.shift();
+    }
+    const P0 = P(), out = [];
+    let invertir = null;
+    lineas.forEach((l, k) => {
+      const c = X.dividirCsv(l);
+      let nombre, a, b, z, cod;
+      if (idx) { nombre = idx.nom >= 0 ? c[idx.nom] : 'P' + (k + 1); a = c[idx.N]; b = c[idx.E]; z = idx.Z >= 0 ? c[idx.Z] : ''; cod = idx.cod >= 0 ? c[idx.cod] : ''; }
+      else if (c.length === 2) { nombre = 'P' + (k + 1); a = c[0]; b = c[1]; }
+      else { nombre = c[0]; a = c[1]; b = c[2]; z = c[3]; cod = c[4]; }
+      let N, E;
+      const va = G.ang(a, 'dec'), vb = G.ang(b, 'dec');
+      if (geo || (Math.abs(va) <= 90 && Math.abs(vb) <= 180 && !idx)) {
+        if (isNaN(va) || isNaN(vb)) return;
+        const u = G.geoAUtm(va, vb, P0.zona, P0.sur); N = u.N; E = u.E;
+      } else {
+        N = G.num(a); E = G.num(b);
+        if (isNaN(N) || isNaN(E)) return;
+        if (invertir === null) invertir = !idx && N < 1000000 && E > 1000000; // archivo Punto, X, Y
+        if (invertir) [N, E] = [E, N];
+      }
+      out.push({ nombre: String(nombre || 'P' + (k + 1)).trim(), N, E, Z: isNaN(G.num(z)) ? null : G.num(z), codigo: (cod || '').trim() });
+    });
+    return out;
+  }
+
+  // ------------------------------------------------ REPORTE
+  function vistaReporte() {
+    encabezado(); marcarTab('reporte'); modActual = null; detenerGPS();
+    const p = P();
+    $('#vista').innerHTML = `<div class="seccion-tit">Reporte de trabajos <span class="chip">${p.trabajos.length}</span></div>
+      <div class="card">${p.trabajos.length ? `<div class="lista-trab">${p.trabajos.map((t, i) => `<label class="trab"><input type="checkbox" checked data-i="${i}">
+        <span class="circulo chico" style="background:${(M[t.modulo] || {}).color || '#607d8b'}">${icono((M[t.modulo] || {}).icono || 'reporte')}</span>
+        <span class="trab-txt"><b>${esc(t.informe.titulo)}</b><small>${esc((M[t.modulo] || {}).titulo || '')} · ${esc(t.fecha)}</small></span>
+        <button class="mini" data-ver="${i}" title="Ver">👁</button><button class="mini borrar" data-del="${i}" title="Eliminar">✕</button></label>`).join('')}</div>`
+        : '<p class="vacio-td">Aún no hay trabajos. En cada cálculo pulse <b>Guardar en reporte</b>.</p>'}
+      ${casilla('rPuntos', 'Incluir la base de puntos')}${casilla('rPlanos', 'Incluir planos y dibujos')}
+      <div class="acciones"><button class="btn pri grande" id="rPdf">${icono('reporte')} Ver reporte / Guardar PDF</button></div>
+      <div class="acciones"><button class="btn sec" id="rXls">Excel completo</button><button class="btn sec" id="rDxf">DXF completo</button><button class="btn sec" id="rKmz">KMZ completo</button><button class="btn sec" id="rHtml">Reporte HTML</button></div>
+      <p class="nota">PDF: en la vista del reporte pulse <b>Imprimir / PDF</b> y elija <i>Guardar como PDF</i> (Android, iPhone y PC).</p></div>`;
+    $('#rPuntos').checked = true; $('#rPlanos').checked = true;
+    const elegidos = () => $$('.lista-trab input[type=checkbox]').filter(c => c.checked).map(c => p.trabajos[+c.dataset.i]);
+    $('#vista').onclick = async e => {
+      const d = e.target.closest('[data-del]'), v = e.target.closest('[data-ver]');
+      if (d) { e.preventDefault(); if (await confirmar('¿Eliminar este trabajo del reporte?')) { p.trabajos.splice(+d.dataset.del, 1); guardarDB(); vistaReporte(); actualizarInsignia(); } }
+      if (v) { e.preventDefault(); const t = p.trabajos[+v.dataset.ver]; modal(t.informe.titulo, `<div class="resultado">${htmlInforme(t.informe)}</div>`); }
+    };
+    $('#rPdf').onclick = () => abrirReporte(elegidos(), $('#rPuntos').checked, $('#rPlanos').checked);
+    $('#rHtml').onclick = () => X.guardar(nombreArchivo(p.nombre) + '_reporte.html', new Blob([documentoReporte(elegidos(), $('#rPuntos').checked, $('#rPlanos').checked, true)], { type: 'text/html' }));
+    $('#rXls').onclick = () => {
+      const tr = elegidos();
+      const hojas = [{ nombre: 'Proyecto', bloques: [{ titulo: 'GEO-UTM PRO Campo · ' + p.nombre, cols: ['Dato', 'Valor'], rows: datosProyecto() }] }]
+        .concat(tr.map((t, i) => { const h = hojaDe(t.informe); h.nombre = `${i + 1} ${(M[t.modulo] || {}).titulo || 'Trabajo'}`; return h; }));
+      if ($('#rPuntos').checked && p.puntos.length) hojas.push({ nombre: 'Puntos', bloques: [{ titulo: 'Base de puntos', cols: ['Punto', 'Norte (Y)', 'Este (X)', 'Cota', 'Código'], rows: p.puntos.map(x => [x.nombre, fx(x.N, 4), fx(x.E, 4), x.Z == null ? '' : fx(x.Z, 4), x.codigo || '']) }] });
+      X.guardar(nombreArchivo(p.nombre) + '_reporte.xlsx', X.xlsx(hojas));
+    };
+    $('#rDxf').onclick = () => {
+      const capas = elegidos().filter(t => t.informe.geom).map((t, i) => ({ ...capaDxf(t.informe), nombre: `T${i + 1}_${(M[t.modulo] || {}).titulo || ''}` }));
+      if ($('#rPuntos').checked && p.puntos.length) capas.push({ nombre: 'PUNTOS', color: 1, puntos: p.puntos });
+      if (!capas.length) return toast('Ningún trabajo seleccionado tiene geometría.', 'err');
+      X.guardar(nombreArchivo(p.nombre) + '.dxf', X.dxf(capas));
+    };
+    $('#rKmz').onclick = () => {
+      const capas = elegidos().filter(t => t.informe.geom && (t.informe.geom.puntos || []).every(utmValido)).map(t => capaKmz(t.informe)).filter(Boolean);
+      if ($('#rPuntos').checked) { const v = p.puntos.filter(utmValido); if (v.length) capas.push({ nombre: 'Puntos', puntos: v.map(x => ({ ...aGeo(x), desc: x.codigo || '' })) }); }
+      if (!capas.length) return toast('No hay geometría con coordenadas UTM válidas.', 'err');
+      X.guardar(nombreArchivo(p.nombre) + '.kmz', X.kmz(p.nombre, capas));
+    };
+  }
+  function datosProyecto() {
+    const p = P();
+    return [['Proyecto', p.nombre], ['Cliente / obra', p.cliente], ['Ubicación', p.ubicacion], ['Empresa', p.empresa], ['Topógrafo responsable', p.operador], ['Equipo', p.equipo],
+      ['Sistema de referencia', `WGS84 / UTM zona ${G.textoZona(p.zona, p.sur)} (EPSG:${G.epsg(p.zona, p.sur)})`], ['Fecha del reporte', hoy()]].filter(r => r[1]);
+  }
+  function documentoReporte(trabajos, conPuntos, conPlanos, completo) {
+    const p = P();
+    let h = `<section class="portada"><div class="logo">GEO-UTM <span>PRO</span></div><h1>Reporte técnico de trabajos topográficos</h1><h2>${esc(p.nombre)}</h2>
+      <table class="datos">${datosProyecto().map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
+      <h3>Contenido</h3><ol class="indice">${trabajos.map(t => `<li>${esc(t.informe.titulo)} <small>(${esc((M[t.modulo] || {}).titulo || '')} · ${esc(t.fecha)})</small></li>`).join('')}${conPuntos && p.puntos.length ? '<li>Base de puntos</li>' : ''}</ol></section>`;
+    trabajos.forEach((t, i) => {
+      h += `<section class="trabajo"><div class="trab-cab"><span>${i + 1}. ${esc((M[t.modulo] || {}).titulo || 'Trabajo')}</span><small>${esc(t.fecha)}</small></div><h3>${esc(t.informe.titulo)}</h3>${htmlInforme(t.informe, { sinSvg: !conPlanos })}</section>`;
+    });
+    if (conPuntos && p.puntos.length) {
+      h += `<section class="trabajo"><div class="trab-cab"><span>Base de puntos</span><small>${p.puntos.length} puntos</small></div><table class="res"><thead><tr><th>Punto</th><th>Norte (Y)</th><th>Este (X)</th><th>Cota</th><th>Código</th></tr></thead><tbody>
+        ${p.puntos.map(x => `<tr><td>${esc(x.nombre)}</td><td>${fx(x.N)}</td><td>${fx(x.E)}</td><td>${x.Z == null ? '' : fx(x.Z)}</td><td>${esc(x.codigo || '')}</td></tr>`).join('')}</tbody></table></section>`;
+    }
+    h += `<section class="firmas"><div><span></span>Elaboró<br><b>${esc(p.operador || 'Topógrafo responsable')}</b></div><div><span></span>Revisó<br><b>Supervisión técnica</b></div><div><span></span>Autorizó<br><b>${esc(p.empresa || 'Corporativo')}</b></div></section>
+      <p class="pie-rep">Generado con GEO-UTM PRO Campo · ${hoy()} · Cálculos en cuadrícula UTM WGS84 salvo indicación.</p>`;
+    if (!completo) return h;
+    const css = [...document.styleSheets].map(s => { try { return [...s.cssRules].map(r => r.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
+    return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reporte ${esc(p.nombre)}</title><style>${css}</style></head><body class="solo-reporte"><div class="reporte">${h}</div><script>setTimeout(()=>{},0)<\/script></body></html>`;
+  }
+  function abrirReporte(trabajos, conPuntos, conPlanos) {
+    if (!trabajos.length && !(conPuntos && P().puntos.length)) return toast('Seleccione al menos un trabajo.', 'err');
+    const cont = document.createElement('div');
+    cont.className = 'vista-reporte';
+    cont.innerHTML = `<div class="rep-barra"><button class="btn sec" id="repCerrar">${icono('atras')} Volver</button><b>Vista previa del reporte</b><button class="btn pri" id="repImprimir">Imprimir / PDF</button></div><div class="reporte">${documentoReporte(trabajos, conPuntos, conPlanos, false)}</div>`;
+    document.body.appendChild(cont);
+    document.body.classList.add('con-reporte');
+    const cerrar = () => { cont.remove(); document.body.classList.remove('con-reporte'); };
+    $('#repCerrar').onclick = cerrar;
+    $('#repImprimir').onclick = () => { const t = document.title; document.title = 'Reporte_' + nombreArchivo(P().nombre); window.print(); setTimeout(() => document.title = t, 1000); };
+  }
+
+  // =====================================================================
+  // NAVEGACIÓN
+  // =====================================================================
+  function ruta() {
+    const h = location.hash.replace(/^#\/?/, '');
+    const [a, b] = h.split('/');
+    const v = $('#vista'); v.oninput = v.onchange = v.onclick = null;
+    if (document.body.classList.contains('con-reporte')) { $('.vista-reporte')?.remove(); document.body.classList.remove('con-reporte'); }
+    if (a === 'm' && b) vistaModulo(b);
+    else if (a === 'puntos') vistaPuntos();
+    else if (a === 'medicion' || a === 'calculos') vistaMosaicos(a);
+    else if (a === 'reporte') vistaReporte();
+    else vistaProyecto();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', ruta);
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__promptInstalar = e; const b = $('#jInstalar'); if (b) b.hidden = false; });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    $$('.tabbar button').forEach(b => b.insertAdjacentHTML('afterbegin', icono(b.dataset.tab === 'proyecto' ? 'proyecto' : b.dataset.tab)));
+    $('.tabbar').onclick = e => { const b = e.target.closest('button'); if (b) location.hash = '#/' + b.dataset.tab; };
+    actualizarInsignia();
+    if (!location.hash) location.hash = '#/medicion'; else ruta();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+  });
+
+  // Exponer para pruebas
+  window.__APP = { db: () => db, M, importarCsv };
+})();
+
+</script>
+</body>
+</html>
