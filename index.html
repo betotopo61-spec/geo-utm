@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- GEO-UTM PRO Campo v1.1 · © 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados. -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -8,6 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GEO-UTM">
+<meta name="author" content="Jesús Alberto Valenzuela Vega">
+<meta name="copyright" content="© 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados.">
 <title>GEO-UTM PRO Campo</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -2171,7 +2174,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
       <div class="fila">${campo('jOpe', 'Topógrafo responsable', { tipo: 'txt', v: p.operador })}${campo('jEq', 'Equipo (estación / GNSS / nivel)', { tipo: 'txt', v: p.equipo })}</div>
       <div class="fila">${selector('jZona', 'Zona UTM del proyecto', Array.from({ length: 60 }, (_, i) => [String(i + 1), String(i + 1)]))}${selector('jHem', 'Hemisferio', [['N', 'Norte'], ['S', 'Sur']])}
       ${selector('jAng', 'Ángulos capturados sin símbolos', [['dms', 'gg.mmss (calculadora / colector)'], ['dec', 'Grados decimales']])}</div>
-      <p class="nota">México: zonas 11 (Baja California) a 16 (Quintana Roo). Sinaloa/Sonora = 12 · Jalisco/Edo. Méx./CDMX = 13 · Veracruz/Oaxaca = 14 y 15. Datum WGS84 ≈ ITRF2008 (INEGI).</p>
+      <p class="nota">México: zonas 11 a 16. Baja California (Ensenada, Tijuana, Mexicali) = 11 · Sonora, B.C.S. y norte de Sinaloa (Los Mochis) = 12 · Culiacán, Mazatlán, Jalisco, Edo. Méx. y CDMX = 13 · Veracruz y Oaxaca = 14 · Chiapas y Tabasco = 15 · Quintana Roo = 16. Datum WGS84 ≈ ITRF2008 (INEGI).</p>
       <div class="acciones"><button class="btn sec" id="jZonaGps">${icono('gps')} Detectar zona con el GPS</button></div></div>
       <div class="seccion-tit">Mis proyectos</div>
       <div class="card"><div class="lista-proy">${lista.map(x => `<div class="proy ${x.id === p.id ? 'on' : ''}"><div><b>${esc(x.nombre)}</b><small>${x.puntos.length} puntos · ${x.trabajos.length} trabajos · ${esc(x.creado)}</small></div>
@@ -2183,7 +2186,9 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
       <ul><li><b>Android (Chrome):</b> menú ⋮ → <i>Instalar aplicación</i> o <i>Agregar a pantalla principal</i>.</li>
       <li><b>iPhone (Safari):</b> botón Compartir → <i>Agregar a inicio</i>.</li><li><b>PC (Chrome / Edge):</b> ícono de instalar en la barra de direcciones.</li></ul>
       <div class="acciones"><button class="btn pri" id="jInstalar" ${window.__promptInstalar ? '' : 'hidden'}>Instalar ahora</button></div>
-      <p class="nota">GEO-UTM PRO Campo · Cálculos topográficos para capacitación y trabajo de campo. Verifique los resultados críticos con un segundo método.</p></div>`;
+      <p class="nota">GEO-UTM PRO Campo · Cálculos topográficos para capacitación y trabajo de campo. Verifique los resultados críticos con un segundo método.</p></div>
+      <div class="seccion-tit">Acerca de</div>
+      <div class="card"><p><b>GEO-UTM PRO Campo</b> · Versión 1.1 (diciembre de 2026)</p><p>© 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados.</p><p class="nota">Autor y titular de los derechos patrimoniales: Jesús Alberto Valenzuela Vega. Programa de computación protegido por la Ley Federal del Derecho de Autor. Uso gratuito; prohibida su venta, copia del código, modificación o distribución como propio sin autorización escrita del autor.</p></div>`;
     $('#jZona').value = String(p.zona); $('#jHem').value = p.sur ? 'S' : 'N'; $('#jAng').value = p.angulos;
     $('#vista').oninput = $('#vista').onchange = e => {
       if (e.target.id === 'jImp') return;
@@ -2398,7 +2403,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
         ${p.puntos.map(x => `<tr><td>${esc(x.nombre)}</td><td>${fx(x.N)}</td><td>${fx(x.E)}</td><td>${x.Z == null ? '' : fx(x.Z)}</td><td>${esc(x.codigo || '')}</td></tr>`).join('')}</tbody></table></section>`;
     }
     h += `<section class="firmas"><div><span></span>Elaboró<br><b>${esc(p.operador || 'Topógrafo responsable')}</b></div><div><span></span>Revisó<br><b>Supervisión técnica</b></div><div><span></span>Autorizó<br><b>${esc(p.empresa || 'Corporativo')}</b></div></section>
-      <p class="pie-rep">Generado con GEO-UTM PRO Campo · ${hoy()} · Cálculos en cuadrícula UTM WGS84 salvo indicación.</p>`;
+      <p class="pie-rep">Generado con GEO-UTM PRO Campo · ${hoy()} · Cálculos en cuadrícula UTM WGS84 salvo indicación.<br>© 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados.</p>`;
     if (!completo) return h;
     const css = [...document.styleSheets].map(s => { try { return [...s.cssRules].map(r => r.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
     return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reporte ${esc(p.nombre)}</title><style>${css}</style></head><body class="solo-reporte"><div class="reporte">${h}</div><script>setTimeout(()=>{},0)<\/script></body></html>`;
