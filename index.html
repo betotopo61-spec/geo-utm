@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- GEO-UTM PRO Campo v1.1 · © 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados. -->
+<!-- GEO-UTM PRO Campo v1.2 · © 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados. -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -200,6 +200,8 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
   .reporte { box-shadow: none; margin: 0; padding: 0; max-width: none; }
   .trabajo { break-inside: auto; } .trab-cab, h3, h4 { break-after: avoid; } .dibujo, .kv > div, tr { break-inside: avoid; }
   .portada { break-after: page; }
+  html { background: #fff; } .reporte .scroll { overflow: visible; }
+  .reporte table.res { font-size: 9.5px; } .reporte table.res th { white-space: normal; padding: 4px; vertical-align: bottom; } .reporte table.res td { padding: 4px; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
@@ -1540,7 +1542,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
   const leerPunto = pref => ({ nombre: val(pref + 'Nom') || pref, N: num(pref + 'N'), E: num(pref + 'E'), Z: document.getElementById(pref + 'Z') ? num(pref + 'Z') : NaN });
   function ponerPunto(pref, p) {
     const s = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
-    s(pref + 'Nom', p.nombre); s(pref + 'N', isFinite(p.N) ? p.N : ''); s(pref + 'E', isFinite(p.E) ? p.E : ''); s(pref + 'Z', isFinite(p.Z) ? p.Z : '');
+    s(pref + 'Nom', p.nombre); s(pref + 'N', isFinite(p.N) ? p.N : ''); s(pref + 'E', isFinite(p.E) ? p.E : ''); s(pref + 'Z', p.Z != null && isFinite(p.Z) ? p.Z : '');
   }
   function llenarSelectoresPuntos(cont) {
     const ops = '<option value="">— capturar —</option>' + P().puntos.map((p, i) => `<option value="${i}">${esc(p.nombre)}  (${fx(p.N, 2)}, ${fx(p.E, 2)})</option>`).join('');
@@ -1575,7 +1577,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
           const sel = await elegirPuntos('Elija los puntos en orden');
           if (!sel) return;
           tb.innerHTML = '';
-          sel.forEach(p => nuevaFila({ nombre: p.nombre, N: p.N, E: p.E, Z: isFinite(p.Z) ? p.Z : '' }));
+          sel.forEach(p => nuevaFila({ nombre: p.nombre, N: p.N, E: p.E, Z: p.Z != null && isFinite(p.Z) ? p.Z : '' }));
           guardarBorrador();
         } else if (e.target.closest('.pegar')) {
           const r = await modal('Pegar desde Excel o texto', `<p class="nota">Copie las celdas (columnas en este orden: ${cols.map(c => c.t).join(', ')}) y péguelas aquí.</p><textarea id="pegado" rows="8" style="width:100%"></textarea>`, [{ t: 'Cancelar', v: 0 }, { t: 'Pegar', v: 1 }]);
@@ -1698,7 +1700,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
     let nuevos = 0, act = 0;
     lista.forEach(p => {
       const i = pts.findIndex(q => q.nombre === p.nombre);
-      const q = { nombre: p.nombre, N: +(+p.N).toFixed(4), E: +(+p.E).toFixed(4), Z: isFinite(p.Z) ? +(+p.Z).toFixed(4) : null, codigo: p.codigo || '' };
+      const q = { nombre: p.nombre, N: +(+p.N).toFixed(4), E: +(+p.E).toFixed(4), Z: p.Z != null && p.Z !== '' && isFinite(p.Z) ? +(+p.Z).toFixed(4) : null, codigo: p.codigo || '' };
       if (i >= 0) { pts[i] = q; act++; } else { pts.push(q); nuevos++; }
     });
     guardarDB();
@@ -2188,7 +2190,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
       <div class="acciones"><button class="btn pri" id="jInstalar" ${window.__promptInstalar ? '' : 'hidden'}>Instalar ahora</button></div>
       <p class="nota">GEO-UTM PRO Campo · Cálculos topográficos para capacitación y trabajo de campo. Verifique los resultados críticos con un segundo método.</p></div>
       <div class="seccion-tit">Acerca de</div>
-      <div class="card"><p><b>GEO-UTM PRO Campo</b> · Versión 1.1 (diciembre de 2026)</p><p>© 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados.</p><p class="nota">Autor y titular de los derechos patrimoniales: Jesús Alberto Valenzuela Vega. Programa de computación protegido por la Ley Federal del Derecho de Autor. Uso gratuito; prohibida su venta, copia del código, modificación o distribución como propio sin autorización escrita del autor.</p></div>`;
+      <div class="card"><p><b>GEO-UTM PRO Campo</b> · Versión 1.2 (diciembre de 2026)</p><p>© 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados.</p><p class="nota">Autor y titular de los derechos patrimoniales: Jesús Alberto Valenzuela Vega. Programa de computación protegido por la Ley Federal del Derecho de Autor. Uso gratuito; prohibida su venta, copia del código, modificación o distribución como propio sin autorización escrita del autor.</p></div>`;
     $('#jZona').value = String(p.zona); $('#jHem').value = p.sur ? 'S' : 'N'; $('#jAng').value = p.angulos;
     $('#vista').oninput = $('#vista').onchange = e => {
       if (e.target.id === 'jImp') return;
@@ -2286,7 +2288,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
     };
     $('#ptImp').onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
-      const r = importarCsv(await f.text());
+      const r = importarCsv(await leerTexto(f));
       e.target.value = '';
       if (!r.length) return toast('No se encontraron puntos válidos en el archivo.', 'err');
       agregarPuntos(r); pinta();
@@ -2305,10 +2307,15 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
     };
     $('#ptBorrarTodo').onclick = async () => { if (p.puntos.length && await confirmar(`¿Eliminar los ${p.puntos.length} puntos del proyecto?`)) { p.puntos = []; guardarDB(); limpiarForm(); } };
   }
+  /** Texto en UTF-8 o, si no lo es (CSV guardado por Excel), en Windows-1252. */
+  async function leerTexto(f) {
+    const b = await f.arrayBuffer();
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { return new TextDecoder('windows-1252').decode(b); }
+  }
   function importarCsv(txt) {
     const lineas = txt.split(/\r?\n/).filter(l => l.trim());
     if (!lineas.length) return [];
-    let cab = X.dividirCsv(lineas[0]).map(s => s.toLowerCase());
+    let cab = X.dividirCsv(lineas[0].replace(/^\ufeff/, '')).map(s => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
     const esNum = s => !isNaN(G.num(s)) || !isNaN(G.ang(s, 'dec'));
     let idx = null, geo = false;
     if (!cab.slice(1).some(esNum)) {

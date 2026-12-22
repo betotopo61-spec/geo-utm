@@ -1,6 +1,6 @@
 # GEO-UTM PRO Campo
 
-Aplicación de topografía de campo para celular y PC (PWA), versión 1.1.
+Aplicación de topografía de campo para celular y PC (PWA), versión 1.2.
 
 © 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados.
 
