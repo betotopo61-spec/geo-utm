@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<!-- GEO-UTM PRO Campo v1.2 · © 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados. -->
+<!-- GEO-UTM PRO 2026 · © 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados. -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d47a1">
-<meta name="description" content="GEO-UTM PRO Campo: conversión de coordenadas, poligonales, nivelación, curvas, replanteo y reportes topográficos sin internet.">
+<meta name="description" content="GEO-UTM PRO 2026: conversión de coordenadas, poligonales, nivelación, curvas, replanteo y reportes topográficos sin internet.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GEO-UTM">
 <meta name="author" content="Jesús Alberto Valenzuela Vega">
 <meta name="copyright" content="© 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados.">
-<title>GEO-UTM PRO Campo</title>
+<title>GEO-UTM PRO 2026</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-/* GEO-UTM PRO Campo — estilo colector de campo (barra azul, mosaicos, barra inferior) */
+/* GEO-UTM PRO 2026 — estilo colector de campo (barra azul, mosaicos, barra inferior) */
 :root {
   --azul: #1565c0; --azul-osc: #0d47a1; --azul-cla: #e3f0ff; --fondo: #eef2f7; --tarjeta: #fff;
   --texto: #1a2433; --sec: #5f6b7a; --borde: #d6dde7; --rojo: #c62828; --verde: #2e7d32; --ambar: #f9a825;
@@ -205,6 +205,14 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
+
+/* ---------- contrato, privacidad y soporte ---------- */
+.legal h4 { margin: 12px 0 2px; font-size: 14px; color: var(--azul-osc); } .legal p { margin: 0 0 6px; line-height: 1.45; }
+.legal-cab { padding: 10px 16px 0; } .legal-cab p { margin: 0 0 8px; } .legal-pes { display: flex; gap: 6px; border-bottom: 1px solid var(--borde); }
+.legal-pes button { flex: 1; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 6px; color: var(--sec); cursor: pointer; } .legal-pes button.on { color: var(--azul-osc); border-color: var(--azul); font-weight: 700; }
+#legalIni { align-items: center; padding: 8px; } #legalIni .modal { border-radius: 18px; max-height: 94vh; }
+.legal-pie { flex-wrap: wrap; justify-content: space-between; align-items: center; } .legal-pie label { flex: 1 1 260px; display: flex; gap: 8px; align-items: flex-start; } .legal-pie label input { width: 20px; height: 20px; flex: none; margin: 0; } .legal-pie > div { display: flex; gap: 8px; margin-left: auto; } .legal-pie .btn:disabled { opacity: .45; }
+.sop-q { width: 100%; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; margin: 4px 0 8px; } .sop-r { min-height: 220px; } .sop-p { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #eef1f5; padding: 10px 2px; color: var(--azul-osc); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -218,7 +226,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
   <button data-tab="reporte"><span>Reporte</span><i class="insignia" hidden></i></button>
 </nav>
 <script>
-/* GEO-UTM PRO Campo — Geodesia, ángulos y formatos
+/* GEO-UTM PRO 2026 — Geodesia, ángulos y formatos
  * UTM WGS84 por serie de Krüger de 6º orden (Karney 2011): error < 1 mm.
  */
 (function (root) {
@@ -443,7 +451,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
 
 </script>
 <script>
-/* GEO-UTM PRO Campo — Cálculos topográficos.
+/* GEO-UTM PRO 2026 — Cálculos topográficos.
  * Cada función devuelve un "informe": { titulo, resumen:[[clave,valor]], tablas:[{titulo,cols,rows}],
  *   avisos:[], geom:{...}, datos:{...numéricos para pruebas} }
  */
@@ -1032,7 +1040,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
 
 </script>
 <script>
-/* GEO-UTM PRO Campo — Dibujos SVG: plano, sección transversal y perfil */
+/* GEO-UTM PRO 2026 — Dibujos SVG: plano, sección transversal y perfil */
 (function (root) {
   'use strict';
   const G = root.G;
@@ -1181,7 +1189,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
 
 </script>
 <script>
-/* GEO-UTM PRO Campo — Exportación: ZIP, Excel (.xlsx), CSV, KMZ, DXF. Sin librerías externas. */
+/* GEO-UTM PRO 2026 — Exportación: ZIP, Excel (.xlsx), CSV, KMZ, DXF. Sin librerías externas. */
 (function (root) {
   'use strict';
   const G = root.G || require('./geo.js');
@@ -1432,7 +1440,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
 
 </script>
 <script>
-/* GEO-UTM PRO Campo — Interfaz (estilo colector de campo) */
+/* GEO-UTM PRO 2026 — Interfaz (estilo colector de campo) */
 (function () {
   'use strict';
   const { fx, fmil, gms, km } = G;
@@ -2115,7 +2123,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
 
   function encabezado(titulo, atras) {
     $('#tituloBarra').innerHTML = atras ? `<button class="icono-btn" id="bAtras" aria-label="Atrás">${icono('atras')}</button><span>${esc(titulo)}</span>`
-      : `<span class="marca">GEO-UTM PRO <small>Campo</small></span>`;
+      : `<span class="marca">GEO-UTM PRO <small>2026</small></span>`;
     $('#subBarra').textContent = `${P().nombre} · UTM ${G.textoZona(P().zona, P().sur)}`;
     if (atras) $('#bAtras').onclick = () => history.back();
   }
@@ -2188,9 +2196,10 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
       <ul><li><b>Android (Chrome):</b> menú ⋮ → <i>Instalar aplicación</i> o <i>Agregar a pantalla principal</i>.</li>
       <li><b>iPhone (Safari):</b> botón Compartir → <i>Agregar a inicio</i>.</li><li><b>PC (Chrome / Edge):</b> ícono de instalar en la barra de direcciones.</li></ul>
       <div class="acciones"><button class="btn pri" id="jInstalar" ${window.__promptInstalar ? '' : 'hidden'}>Instalar ahora</button></div>
-      <p class="nota">GEO-UTM PRO Campo · Cálculos topográficos para capacitación y trabajo de campo. Verifique los resultados críticos con un segundo método.</p></div>
+      <p class="nota">GEO-UTM PRO 2026 · Cálculos topográficos para capacitación y trabajo de campo. Verifique los resultados críticos con un segundo método.</p></div>
       <div class="seccion-tit">Acerca de</div>
-      <div class="card"><p><b>GEO-UTM PRO Campo</b> · Versión 1.2 (diciembre de 2026)</p><p>© 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados.</p><p class="nota">Autor y titular de los derechos patrimoniales: Jesús Alberto Valenzuela Vega. Programa de computación protegido por la Ley Federal del Derecho de Autor. Uso gratuito; prohibida su venta, copia del código, modificación o distribución como propio sin autorización escrita del autor.</p></div>`;
+      <div class="card"><p><b>GEO-UTM PRO 2026</b> · Topografía de campo · compilación 1.3 (diciembre de 2026)</p><p>© 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados.</p><p class="nota">Autor y titular de los derechos patrimoniales: Jesús Alberto Valenzuela Vega. Programa de computación protegido por la Ley Federal del Derecho de Autor. Edición de prueba gratuita; prohibida su venta, copia del código, modificación o distribución como propio sin autorización escrita del autor.</p><div class="acciones"><button class="btn pri" id="jSop">Preguntas y respuestas</button><button class="btn sec" id="jCon">Contrato de licencia</button><button class="btn sec" id="jPri">Aviso de privacidad</button></div></div>`;
+    $('#jSop').onclick = verSoporte; $('#jCon').onclick = () => verLegal('c'); $('#jPri').onclick = () => verLegal('p');
     $('#jZona').value = String(p.zona); $('#jHem').value = p.sur ? 'S' : 'N'; $('#jAng').value = p.angulos;
     $('#vista').oninput = $('#vista').onchange = e => {
       if (e.target.id === 'jImp') return;
@@ -2217,13 +2226,13 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
       const np = nuevoProyecto('Proyecto ' + (Object.keys(db.proyectos).length));
       np.zona = z; np.sur = s; guardarDB(); vistaProyecto(); actualizarInsignia(); toast('Proyecto creado');
     };
-    $('#jExp').onclick = () => X.guardar(nombreArchivo(p.nombre) + '_respaldo.json', new Blob([JSON.stringify({ app: 'GEO-UTM PRO Campo', version: 1, proyecto: p }, null, 1)], { type: 'application/json' }));
+    $('#jExp').onclick = () => X.guardar(nombreArchivo(p.nombre) + '_respaldo.json', new Blob([JSON.stringify({ app: 'GEO-UTM PRO', version: 1, proyecto: p }, null, 1)], { type: 'application/json' }));
     $('#jImp').onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
       try {
         const d = JSON.parse(await f.text());
         const pr = d.proyecto || d;
-        if (!pr.puntos || !pr.trabajos) throw new Error('El archivo no es un respaldo de GEO-UTM PRO Campo.');
+        if (!pr.puntos || !pr.trabajos) throw new Error('El archivo no es un respaldo de GEO-UTM PRO 2026.');
         pr.id = uid(); pr.borradores = pr.borradores || {};
         db.proyectos[pr.id] = pr; db.actual = pr.id; guardarDB(); vistaProyecto(); actualizarInsignia(); toast('Proyecto importado ✔');
       } catch (er) { toast('No se pudo abrir: ' + er.message, 'err'); }
@@ -2374,7 +2383,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
     $('#rHtml').onclick = () => X.guardar(nombreArchivo(p.nombre) + '_reporte.html', new Blob([documentoReporte(elegidos(), $('#rPuntos').checked, $('#rPlanos').checked, true)], { type: 'text/html' }));
     $('#rXls').onclick = () => {
       const tr = elegidos();
-      const hojas = [{ nombre: 'Proyecto', bloques: [{ titulo: 'GEO-UTM PRO Campo · ' + p.nombre, cols: ['Dato', 'Valor'], rows: datosProyecto() }] }]
+      const hojas = [{ nombre: 'Proyecto', bloques: [{ titulo: 'GEO-UTM PRO 2026 · ' + p.nombre, cols: ['Dato', 'Valor'], rows: datosProyecto() }] }]
         .concat(tr.map((t, i) => { const h = hojaDe(t.informe); h.nombre = `${i + 1} ${(M[t.modulo] || {}).titulo || 'Trabajo'}`; return h; }));
       if ($('#rPuntos').checked && p.puntos.length) hojas.push({ nombre: 'Puntos', bloques: [{ titulo: 'Base de puntos', cols: ['Punto', 'Norte (Y)', 'Este (X)', 'Cota', 'Código'], rows: p.puntos.map(x => [x.nombre, fx(x.N, 4), fx(x.E, 4), x.Z == null ? '' : fx(x.Z, 4), x.codigo || '']) }] });
       X.guardar(nombreArchivo(p.nombre) + '_reporte.xlsx', X.xlsx(hojas));
@@ -2410,7 +2419,7 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
         ${p.puntos.map(x => `<tr><td>${esc(x.nombre)}</td><td>${fx(x.N)}</td><td>${fx(x.E)}</td><td>${x.Z == null ? '' : fx(x.Z)}</td><td>${esc(x.codigo || '')}</td></tr>`).join('')}</tbody></table></section>`;
     }
     h += `<section class="firmas"><div><span></span>Elaboró<br><b>${esc(p.operador || 'Topógrafo responsable')}</b></div><div><span></span>Revisó<br><b>Supervisión técnica</b></div><div><span></span>Autorizó<br><b>${esc(p.empresa || 'Corporativo')}</b></div></section>
-      <p class="pie-rep">Generado con GEO-UTM PRO Campo · ${hoy()} · Cálculos en cuadrícula UTM WGS84 salvo indicación.<br>© 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados.</p>`;
+      <p class="pie-rep">Generado con GEO-UTM PRO 2026 · ${hoy()} · Cálculos en cuadrícula UTM WGS84 salvo indicación.<br>© 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados.</p>`;
     if (!completo) return h;
     const css = [...document.styleSheets].map(s => { try { return [...s.cssRules].map(r => r.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
     return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reporte ${esc(p.nombre)}</title><style>${css}</style></head><body class="solo-reporte"><div class="reporte">${h}</div><script>setTimeout(()=>{},0)<\/script></body></html>`;
@@ -2426,6 +2435,66 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
     $('#repCerrar').onclick = cerrar;
     $('#repImprimir').onclick = () => { const t = document.title; document.title = 'Reporte_' + nombreArchivo(P().nombre); window.print(); setTimeout(() => document.title = t, 1000); };
   }
+
+  // =====================================================================
+  // CONTRATO, PRIVACIDAD Y SOPORTE (sin internet)
+  // =====================================================================
+  const LEGV = "1.0", LEGF = "22 de diciembre de 2026", SOPC = "alberto.v@stnconstructora.com", LSC = 'geoutm_contrato';
+  const CONTRATO = [["1. Partes y aceptación", "Este contrato es entre Jesús Alberto Valenzuela Vega, autor y titular de GEO-UTM PRO («el Titular»), y la persona o empresa que instala o usa el programa («el Usuario»). Al presionar «Acepto», el Usuario declara que leyó y acepta estas condiciones. Si no está de acuerdo, no debe usar el programa."], ["2. Qué se autoriza", "El Titular concede al Usuario una licencia de uso gratuita, no exclusiva e intransferible de la edición de prueba GEO-UTM PRO 2026. El Usuario puede instalarla en sus equipos, usarla en sus proyectos y conservar una copia de respaldo. La licencia permite usar el programa; no transmite su propiedad."], ["3. Qué no se permite", "Sin autorización escrita del Titular no se permite: vender, rentar, publicar o distribuir el programa; modificarlo o crear otro a partir de él; descompilarlo o copiar su código, salvo lo que la ley permita; quitar los avisos de derechos de autor; ni presentarlo como propio."], ["4. Propiedad", "GEO-UTM PRO, su nombre, icono, código, ejemplos y documentación pertenecen al Titular y están protegidos por la Ley Federal del Derecho de Autor."], ["5. Los trabajos del Usuario", "Los puntos, cálculos, planos y reportes que el Usuario haga con GEO-UTM PRO son suyos. El Titular no adquiere ningún derecho sobre ellos. El Usuario es responsable de guardar y respaldar sus archivos."], ["6. Responsabilidad profesional", "GEO-UTM PRO es una herramienta de apoyo y no sustituye el criterio de un profesional. El GPS del celular tiene precisión de 3 a 10 m y no sirve para replanteo de obra. Antes de usar los resultados en obra, trámites, avalúos o estimaciones, el Usuario debe hacer que los revise y apruebe el profesional responsable."], ["7. Garantía", "Es una edición de prueba y se entrega como está. Puede tener errores. El Titular no garantiza que cubra todas las necesidades del Usuario ni que trabaje sin interrupciones."], ["8. Límite de responsabilidad", "Hasta donde la ley lo permita, el Titular no responde por pérdida de información, retrasos, gastos de obra o ganancias no obtenidas por el uso de la edición de prueba. Este contrato no reduce los derechos que la ley da al consumidor y que no se pueden renunciar."], ["9. Actualizaciones y soporte", "Las ediciones se nombran por año y se prevé una actualización cada seis meses o cada año. El programa incluye preguntas y respuestas automáticas. El Titular puede cambiar funciones o terminar la edición de prueba, que no incluye otro soporte obligatorio."], ["10. Componentes de terceros", "GEO-UTM PRO no incluye librerías de terceros: todo el código es original del Titular."], ["11. Terminación", "La licencia termina si el Usuario incumple este contrato. En ese caso debe dejar de usar el programa y borrar sus copias. Los trabajos que haya hecho siguen siendo suyos."], ["12. Marcas de terceros", "Google Earth, Excel, AutoCAD y CivilCAD son marcas de sus titulares. GEO-UTM PRO es un programa independiente, sin relación con ellos."], ["13. Ley aplicable", "Este contrato se rige por las leyes de los Estados Unidos Mexicanos. Cualquier diferencia se resolverá ante las autoridades y tribunales competentes conforme a la ley."], ["14. Contacto", "Correo: alberto.v@stnconstructora.com. Domicilio para notificaciones: Constructora STN, Calle Segunda 208 Int. C, Col. Colinas del Sauzal, El Sauzal de Rodríguez, C.P. 22760, Ensenada, Baja California."]];
+  const AVISO = [["Responsable", "Jesús Alberto Valenzuela Vega, autor y titular de GEO-UTM PRO. Domicilio para notificaciones: Constructora STN, Calle Segunda 208 Int. C, Col. Colinas del Sauzal, El Sauzal de Rodríguez, C.P. 22760, Ensenada, Baja California. Correo: alberto.v@stnconstructora.com."], ["Qué datos se recaban", "Ninguno. GEO-UTM PRO no pide correo, teléfono ni registro. No envía sus puntos, su ubicación ni sus proyectos, no tiene publicidad y no mide el uso. Si lo abre desde internet, la página está alojada en GitHub, que puede registrar la dirección de red del visitante conforme a su propio aviso de privacidad."], ["Qué se guarda en su equipo", "Los proyectos, puntos y cálculos; los datos que usted escriba del cliente, la empresa y el topógrafo, y la fecha en que aceptó el contrato. Todo queda en el navegador de su celular o computadora y nadie más lo recibe."], ["Datos dentro de sus trabajos", "La ubicación del GPS solo se usa cuando usted presiona un botón de GPS y da permiso. Si escribe nombres de propietarios, clientes o firmantes, el responsable de esos datos es usted. Cuide a quién entrega sus reportes y respaldos."], ["Cómo borrar lo guardado", "Elimine el proyecto en la pestaña Proyecto, o borre los datos del sitio en su navegador. Haga antes un respaldo si lo necesita. El permiso de ubicación se quita en los ajustes del navegador."], ["Cambios", "Si una edición posterior llega a pedir datos personales, por ejemplo para facturar o activar una licencia, mostrará antes un aviso de privacidad completo, con la forma de ejercer los derechos de acceso, rectificación, cancelación y oposición."]];
+  const PREGUNTAS = [["¿Cómo creo un proyecto?", "crear nuevo proyecto empezar", "Pestaña Proyecto y Nuevo proyecto. Llene los datos y elija la zona UTM. Se guarda solo."], ["¿Qué zona UTM me toca?", "zona utm cual ensenada mochis culiacan mazatlan", "11 en Baja California. 12 en Sonora, B.C.S. y norte de Sinaloa. 13 en Culiacán y Mazatlán. También puede usar Detectar zona con el GPS."], ["¿Cómo importo puntos?", "importar puntos csv txt excel lista", "Pestaña Puntos e Importar CSV/TXT. Columnas: Punto, Norte, Este, Cota, Código. Si no hay cota, déjela vacía."], ["¿Cómo capturo un punto?", "capturar escribir punto agregar guardar", "Pestaña Puntos: escriba nombre, Norte (Y), Este (X), cota y código, y pulse Guardar punto."], ["¿Cómo tomo un punto con el GPS?", "gps celular tomar punto ubicacion", "Pestaña Puntos y Tomar con GPS. Permita la ubicación y revise la precisión: es de 3 a 10 m."], ["El GPS no funciona", "gps no funciona permiso ubicacion disponible", "Active la ubicación del celular y dé permiso al navegador. Espere al aire libre a que mejore la precisión."], ["¿Cómo escribo los ángulos?", "angulos escribir grados minutos segundos formato", "89 07 26.82, 89°07'26.82\", 89-07-26.82 u 89.072682. Debajo se ve cómo lo entendió el programa. En Proyecto se puede cambiar a grados decimales."], ["¿Cómo cierro una poligonal?", "cierre poligonal cerrada compensar brujula transito error", "Medición > Cierre de poligonal. Escriba el primer vértice, el azimut, la tolerancia y la tabla de campo. Pulse Calcular."], ["¿Cómo ligo una poligonal a puntos GNSS?", "poligonal control gnss ligada puntos conocidos", "Medición > Poligonal de control UTM. Elija A y B de inicio, C y D de llegada, y capture ángulos a la derecha y distancias."], ["¿Cómo calculo una nivelación?", "nivelacion banco nivel cota cierre atras adelante", "Medición > Bancos de nivel. El primer renglón lleva solo lectura atrás y el último solo adelante."], ["¿Cómo replanteo con estación total?", "replanteo estacion total angulo distancia trazar", "Medición > Replanteo, pestaña Estación total. Elija estación y referencia, cargue los puntos y pulse Calcular."], ["¿Puedo replantear con el celular?", "replantear celular gps precision obra", "Solo para ubicarse: Replanteo, pestaña GPS / GNSS. Tiene precisión de metros y no sirve para trazo de obra."], ["¿Cómo convierto coordenadas geográficas a UTM?", "convertir conversion geograficas latitud longitud utm", "Cálculos > Conversión Geo ⇄ UTM. La longitud en México es negativa o lleva W. Se puede convertir una lista."], ["¿Cómo saco distancia y azimut entre dos puntos?", "distancia azimut rumbo inversa pendiente desnivel", "Cálculos > Distancias e inversa. Elija los puntos de la base y pulse Calcular."], ["¿Cómo calculo una curva horizontal?", "curva horizontal deflexion radio grado pi estaciones", "Cálculos > Curva horizontal. Escriba PI, deflexión, y radio o grado. La tabla trae deflexión y cuerda de cada estación."], ["¿Cómo saco cadenamiento y desplazamiento?", "offset desplazamiento cadenamiento eje secciones", "Cálculos > Offset / desplazamiento. A la derecha del eje es positivo y a la izquierda, negativo."], ["¿Cómo ubico los chaflanes de un talud?", "talud chaflan corte terraplen rasante", "Cálculos > Cálculo de taludes. Escriba cotas de terreno y rasante, semiancho y taludes."], ["¿Cómo saco la superficie de un predio?", "superficie area perimetro poligono cuadro construccion", "Cálculos > Cálculo de polígonos. Capture los vértices en orden o use Cargar de la base."], ["¿Por qué mi distancia no coincide con la de UTM?", "factor escala combinado terreno cuadricula diferencia distancia", "Son distancias distintas: terreno y cuadrícula. Active el factor combinado o use Cálculos > Factor de escala UTM."], ["¿Cómo saco el reporte en PDF?", "reporte pdf imprimir generar", "Guarde cada trabajo con Guardar en reporte. En Reporte pulse Ver reporte / Guardar PDF, después Imprimir / PDF y Guardar como PDF."], ["¿Cómo exporto a AutoCAD, Excel o Google Earth?", "exportar autocad dxf excel kmz google earth", "En Reporte use DXF, Excel o KMZ completo. El archivo queda en Descargas."], ["¿Cómo paso un proyecto a otro equipo?", "pasar proyecto otro celular computadora respaldo json", "Proyecto > Respaldo (.json). Mande el archivo y en el otro equipo pulse Abrir respaldo."], ["Se perdieron mis proyectos", "perdieron borraron proyectos datos recuperar desaparecieron", "Se guardan en el navegador donde se capturaron. Revise que sea el mismo icono y navegador. Si se borraron sus datos, abra el último respaldo .json."], ["¿Cómo lo instalo en el celular?", "instalar celular android iphone aplicacion", "Android: menú ⋮ e Instalar aplicación. iPhone: Compartir y Agregar a inicio. Ábralo una vez con internet."], ["¿Funciona sin internet?", "sin internet conexion datos señal campo", "Sí, después de abrirlo una vez con internet. El archivo GEO-UTM_PRO_Campo.html nunca lo necesita."], ["¿Cómo practico?", "practicar ejemplo capacitacion aprender formulas", "Abra un módulo y pulse Cargar ejemplo. Cómo se calcula muestra las fórmulas."], ["¿Cómo sé si hay una versión nueva?", "actualizar version nueva actualizacion año edicion", "La edición se ve en Proyecto > Acerca de. Se prevé una actualización cada seis meses o cada año. La versión en línea se actualiza sola al abrirla con internet."], ["¿Se envía mi ubicación o mis datos?", "privacidad internet enviar datos ubicacion seguro", "No. Todo queda en su equipo. Vea Proyecto > Acerca de > Aviso de privacidad."]];
+  const legHtml = L => `<div class="legal"><p class="nota">GEO-UTM PRO 2026 · versión ${LEGV} · ${LEGF}</p>${L.map(([a, b]) => `<h4>${esc(a)}</h4><p>${esc(b)}</p>`).join('')}</div>`;
+  const normQ = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  const VACIAS = new Set('como que de la el los las un una en con por para mi mis se lo no si y o a al del es hay puedo hago quiero saber donde cual cuando esta este sale dice me le programa geo hacer sacar'.split(' '));
+  const raizQ = w => w.length > 5 ? w.replace(/(aciones|acion|iones|ion|ando|iendo|ados|adas|ado|ada|es|s|ar|er|ir|o|a)$/, '') : w.replace(/s$/, '');
+  function buscarRespuesta(txt) {
+    const W = normQ(txt).filter(w => !VACIAS.has(w)).map(raizQ); if (!W.length) return [];
+    return PREGUNTAS.map((p, i) => {
+      const q = normQ(p[0]).map(raizQ), k = normQ(p[1]).map(raizQ), a = normQ(p[2]).join(' '); let s = 0;
+      for (const w of W) {
+        if (k.includes(w)) s += 3; else if (q.includes(w)) s += 2.5;
+        else if (w.length > 3 && [...k, ...q].some(x => x.length > 3 && (x.startsWith(w) || w.startsWith(x)))) s += 1.6;
+        else if (w.length > 3 && a.includes(w)) s += 0.6;
+      }
+      return [s / Math.sqrt(W.length), i];
+    }).filter(v => v[0] >= 1).sort((x, y) => y[0] - x[0]).filter((v, _, L) => v[0] >= L[0][0] * 0.6).slice(0, 4).map(v => PREGUNTAS[v[1]]);
+  }
+  function verSoporte() {
+    const bot = [{ t: 'Cerrar', c: 'pri' }];
+    bot.onOpen = m => {
+      const q = $('#sopQ', m), r = $('#sopR', m);
+      const pon = () => {
+        const s = q.value.trim(), L = s ? buscarRespuesta(s) : [];
+        r.innerHTML = !s ? PREGUNTAS.map((p, i) => `<button class="sop-p" data-p="${i}">${esc(p[0])}</button>`).join('')
+          : L.length ? L.map(p => `<h4>${esc(p[0])}</h4><p>${esc(p[2])}</p>`).join('') : '<p>No encontré una respuesta. Pruebe con otras palabras o copie su consulta y mándela por correo.</p>';
+      };
+      q.oninput = pon; pon();
+      r.onclick = e => { const b = e.target.closest('[data-p]'); if (b) { q.value = PREGUNTAS[+b.dataset.p][0]; pon(); } };
+      $('#sopC', m).onclick = async () => {
+        const tx = `Para: ${SOPC}\nAsunto: Soporte GEO-UTM PRO 2026\n\nMi consulta: ${q.value}\nQué estaba haciendo: \nMensaje que aparece: `;
+        try { await navigator.clipboard.writeText(tx); toast('Consulta copiada'); } catch (e) { const a = document.createElement('textarea'); a.value = tx; m.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); toast('Consulta copiada'); }
+      };
+    };
+    modal('Preguntas y respuestas', `<p>Escriba su duda con sus palabras. La respuesta es automática y no usa internet.</p><input id="sopQ" class="sop-q" placeholder="Ejemplo: cómo importo puntos"><div id="sopR" class="legal sop-r"></div><p class="nota">¿No encontró la respuesta? Escriba a ${SOPC}. <button class="btn sec mini-btn" id="sopC">Copiar mi consulta</button></p>`, bot);
+  }
+  function verLegal(cual) {
+    let f = ''; try { f = JSON.parse(localStorage.getItem(LSC) || '{}').f || ''; } catch (e) { }
+    modal(cual === 'c' ? 'Contrato de licencia' : 'Aviso de privacidad', (cual === 'c' && f ? `<p class="nota">Aceptado en este equipo el ${esc(f)}</p>` : '') + legHtml(cual === 'c' ? CONTRATO : AVISO));
+  }
+  function pedirAceptacion() {
+    try { if (JSON.parse(localStorage.getItem(LSC) || '{}').v === LEGV) return; } catch (e) { }
+    const m = document.createElement('div'); m.className = 'modal-fondo'; m.id = 'legalIni';
+    m.innerHTML = `<div class="modal"><div class="modal-tit">Bienvenido a GEO-UTM PRO 2026</div><div class="legal-cab"><p>Antes de empezar, lea el contrato y el aviso. Se muestran una sola vez.</p><div class="legal-pes"><button class="on" data-k="c">Contrato de licencia</button><button data-k="p">Aviso de privacidad</button></div></div>
+      <div class="modal-cuerpo" tabindex="0"></div><div class="modal-pie legal-pie"><label><input type="checkbox"> Leí y acepto el contrato de licencia, y conozco el aviso de privacidad.</label><div><button class="btn sec" data-no>No acepto</button><button class="btn pri" data-si disabled>Acepto</button></div></div></div>`;
+    const cu = m.querySelector('.modal-cuerpo'), si = m.querySelector('[data-si]');
+    const pon = k => { cu.innerHTML = legHtml(k === 'c' ? CONTRATO : AVISO); cu.scrollTop = 0; m.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === k)); };
+    m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => pon(b.dataset.k)); pon('c');
+    m.querySelector('input').onchange = e => { si.disabled = !e.target.checked; };
+    si.onclick = () => { try { localStorage.setItem(LSC, JSON.stringify({ v: LEGV, f: new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' }) })); } catch (e) { } m.remove(); };
+    m.querySelector('[data-no]').onclick = () => { m.querySelector('.modal').innerHTML = '<div class="modal-cuerpo"><p>Sin aceptar el contrato no se puede usar GEO-UTM PRO. Puede cerrar esta página. Si cambia de opinión, vuelva a abrirla.</p></div>'; };
+    document.body.appendChild(m);
+  }
+  function recuerdaEdicion(h = new Date()) { if (h < new Date(2027, 5, 22)) return false; toast('Ya puede haber una actualización de GEO-UTM PRO 2026.'); return true; }
 
   // =====================================================================
   // NAVEGACIÓN
@@ -2448,13 +2517,13 @@ table.datos td { padding: 4px 0; border-bottom: 1px solid #eef1f5; }
   document.addEventListener('DOMContentLoaded', () => {
     $$('.tabbar button').forEach(b => b.insertAdjacentHTML('afterbegin', icono(b.dataset.tab === 'proyecto' ? 'proyecto' : b.dataset.tab)));
     $('.tabbar').onclick = e => { const b = e.target.closest('button'); if (b) location.hash = '#/' + b.dataset.tab; };
-    actualizarInsignia();
+    actualizarInsignia(); pedirAceptacion(); recuerdaEdicion();
     if (!location.hash) location.hash = '#/medicion'; else ruta();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
   });
 
   // Exponer para pruebas
-  window.__APP = { db: () => db, M, importarCsv };
+  window.__APP = { db: () => db, M, importarCsv, buscarRespuesta, recuerdaEdicion };
 })();
 
 </script>

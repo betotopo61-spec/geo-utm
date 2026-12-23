@@ -1,19 +1,23 @@
-GEO-UTM PRO Campo — Topografía de campo para celular y PC
-Versión 1.2 (diciembre de 2026)
+GEO-UTM PRO 2026 — Topografía de campo para celular y PC
+Edición de prueba 2026 (diciembre de 2026)
 
 © 2026 Jesús Alberto Valenzuela Vega. Todos los derechos reservados.
 Autor y titular de los derechos patrimoniales: Jesús Alberto Valenzuela Vega.
 Obra protegida por la Ley Federal del Derecho de Autor (México) como programa de computación.
 
 
-LICENCIA DE USO GRATUITO
-========================
+LICENCIA DE USO
+===============
 
-1. Uso. Se permite instalar y usar GEO-UTM PRO Campo sin costo, en celulares y computadoras,
+La licencia completa está en el «Contrato de licencia de uso» y el manejo de datos en el «Aviso
+de privacidad». Se aceptan al abrir la aplicación por primera vez y se consultan en la pestaña
+Proyecto, sección Acerca de.
+
+1. Uso. Se permite instalar y usar la edición de prueba sin costo, en celulares y computadoras,
    para trabajos propios o comerciales del titular o de las personas a quienes el titular lo
    entregue, y para la capacitación de topógrafos.
 
-2. Reservas. El nombre GEO-UTM PRO Campo, su icono, la interfaz, el código fuente
+2. Reservas. El nombre GEO-UTM PRO, su icono, la interfaz, el código fuente
    (archivos .html, .js, .css, manifest.json y sw.js), los ejemplos de práctica, las
    explicaciones «Cómo se calcula» y la documentación son obra del autor. No se permite
    venderlos, publicarlos, modificarlos, copiar su código ni distribuirlos como propios sin
@@ -31,7 +35,7 @@ LICENCIA DE USO GRATUITO
 COMPONENTES DE TERCEROS
 =======================
 
-GEO-UTM PRO Campo no incluye librerías de terceros: todo el código es original del autor.
+GEO-UTM PRO no incluye librerías de terceros: todo el código es original del autor.
 Usa únicamente funciones estándar del navegador (HTML5, JavaScript y CSS).
 Los formatos de exportación (Excel .xlsx, DXF, KML/KMZ y PDF) son formatos públicos;
 su uso no implica afiliación con sus propietarios. Google Earth, Excel y AutoCAD son
