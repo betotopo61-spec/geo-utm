@@ -1,4 +1,4 @@
-# GEO-UTM PRO 2026
+# GeomaUTM 2026
 
 Aplicación de topografía de campo para celular y PC (PWA), edición 2026.
 

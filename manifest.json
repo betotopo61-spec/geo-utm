@@ -1,6 +1,6 @@
 {
- "name": "GEO-UTM PRO 2026",
- "short_name": "GEO-UTM",
+ "name": "GeomaUTM 2026",
+ "short_name": "GeomaUTM",
  "description": "Topografía de campo: coordenadas UTM, poligonales, nivelación, curvas, replanteo y reportes.",
  "lang": "es-MX",
  "start_url": "./index.html#/medicion",
